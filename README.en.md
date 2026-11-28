@@ -72,7 +72,7 @@ The insights layer works with controlled metrics and rules, a deterministic fall
 
 Data Engineering at **Avanade** since **20 October 2026**. This is an independent personal portfolio project; it does not represent work, data or results delivered for Avanade or its clients.
 
-[LinkedIn](https://www.linkedin.com/in/samuelmaia-analytics/) · [Portfolio](https://samuelmaia-analytics.github.io/samuelmaia-analytics/)
+[LinkedIn](https://www.linkedin.com/in/samuelmaia-analytics/) · [Portfolio](https://www.samuelmaia-analytics.com.br/)
 
 ## License
 
