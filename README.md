@@ -204,7 +204,7 @@ Para detalhes de implementação, consulte:
 
 ## Autor
 
-**Samuel de Andrade Maia — Engenheiro de Dados Pleno | Analytics Engineer**
+**Samuel de Andrade Maia — Engenheiro de Dados | Analytics Engineer**
 
 Atuo na **Avanade** desde **20/10/2026**, em Engenharia de Dados. Este é um **projeto pessoal de portfólio**; suas implementações, dados e resultados não representam entregas da Avanade ou de seus clientes.
 

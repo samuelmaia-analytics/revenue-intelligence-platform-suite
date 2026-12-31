@@ -68,7 +68,7 @@ The insights layer works with controlled metrics and rules, a deterministic fall
 
 ## Author
 
-**Samuel de Andrade Maia — Data Engineer (Pleno) | Analytics Engineer**
+**Samuel de Andrade Maia — Data Engineer | Analytics Engineer**
 
 Data Engineering at **Avanade** since **20 October 2026**. This is an independent personal portfolio project; it does not represent work, data or results delivered for Avanade or its clients.
 
