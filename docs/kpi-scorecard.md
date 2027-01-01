@@ -1,5 +1,7 @@
 # KPI Scorecard
 
+> Template with example figures. None of the values below were measured by this project.
+
 ## How To Use
 - update current values weekly
 - review targets monthly with executive sponsors

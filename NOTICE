@@ -5,8 +5,8 @@ Author and rights holder:
 - Samuel Maia
 
 Licensing:
-- The root repository is proprietary unless otherwise specified.
-- Some integrated modules may carry their own upstream licenses.
+- The root repository is licensed under CC BY-NC 4.0 (see LICENSE).
+- Integrated modules with their own LICENSE file follow that license.
 
 Governance contacts:
 - Security and vulnerability reports: smaia2@gmail.com

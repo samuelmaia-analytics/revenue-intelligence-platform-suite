@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import pandas as pd
 
@@ -39,7 +39,7 @@ SOLUTION_PACKAGES = {
             "Prioritize accounts and actions by financial impact",
             "Create a weekly executive operating cadence",
         ],
-        typical_metrics=["Revenue at Risk", "NRR", "Expansion Pipeline", "Recovery ROI"],
+        typical_metrics=["Rule-based Risk Score", "NRR", "Expansion Pipeline", "Recovery ROI"],
         delivery_model="Executive board + action register + telemetry instrumentation",
     ),
     "retention_intelligence": SolutionPackage(
@@ -116,11 +116,19 @@ def build_solution_profile(
     }
 
 
+def _check(name: str, actual: float | None, passes: Callable[[float, float], bool]) -> dict[str, Any]:
+    threshold = DEFAULT_THRESHOLDS[name]
+    if actual is None:
+        status = "not_evaluated"
+    else:
+        status = "pass" if passes(actual, threshold) else "fail"
+    return {"check": name, "threshold": threshold, "actual": actual, "status": status}
+
+
 def build_data_quality_scorecard(
     summary: dict[str, Any],
     monthly_revenue: pd.DataFrame,
     risk_df: pd.DataFrame,
-    model_metrics: dict[str, Any],
     customer_file_path: Path,
     sales_file_path: Path,
 ) -> dict[str, Any]:
@@ -141,64 +149,43 @@ def build_data_quality_scorecard(
         else None
     )
 
-    churn_auc = float(model_metrics.get("churn", {}).get("temporal_test_roc_auc", 0.0))
-    next_purchase_auc = float(model_metrics.get("next_purchase_30d", {}).get("temporal_test_roc_auc", 0.0))
+    nrr = summary.get("nrr_latest")
+    gross_churn = summary.get("gross_churn_latest")
     critical_accounts = int((risk_df["Risk Score"] >= 0.8).sum()) if "Risk Score" in risk_df else 0
     total_accounts = int(len(risk_df))
 
     score = 100.0
-    score -= max(0.0, (DEFAULT_THRESHOLDS["nrr_floor"] - float(summary.get("nrr_latest", 0.0))) * 100)
-    score -= max(
-        0.0,
-        (float(summary.get("gross_churn_latest", 0.0)) - DEFAULT_THRESHOLDS["gross_churn_ceiling"]) * 100,
-    )
-    score -= max(0.0, (0.75 - churn_auc) * 100)
-    score -= max(0.0, (0.70 - next_purchase_auc) * 100)
+    if nrr is not None:
+        score -= max(0.0, (DEFAULT_THRESHOLDS["nrr_floor"] - nrr) * 100)
+    if gross_churn is not None:
+        score -= max(0.0, (gross_churn - DEFAULT_THRESHOLDS["gross_churn_ceiling"]) * 100)
     if freshness_days is not None and freshness_days > DEFAULT_THRESHOLDS["freshness_max_days"]:
         score -= min(20.0, freshness_days - DEFAULT_THRESHOLDS["freshness_max_days"])
     score = round(max(0.0, min(100.0, score)), 1)
 
+    checks = [
+        _check("nrr_floor", nrr, lambda value, limit: value >= limit),
+        _check("gross_churn_ceiling", gross_churn, lambda value, limit: value <= limit),
+        _check("freshness_max_days", freshness_days, lambda value, limit: value <= limit),
+    ]
+    # A good average does not hide a check that failed or could not be evaluated.
+    all_passed = all(check["status"] == "pass" for check in checks)
+    status = "critical" if score < 70 else ("healthy" if score >= 85 and all_passed else "watch")
+
     return {
-        "scorecard_version": "1.0.0",
+        "scorecard_version": "2.0.0",
         "overall_score": score,
-        "status": "healthy" if score >= 85 else ("watch" if score >= 70 else "critical"),
+        "status": status,
         "dimensions": {
             "freshness_days": freshness_days,
             "data_currency_days": data_currency_days,
             "source_rows_sales": int(len(monthly_revenue)),
             "source_rows_customers": total_accounts,
             "critical_accounts": critical_accounts,
-            "nrr_latest": float(summary.get("nrr_latest", 0.0)),
-            "gross_churn_latest": float(summary.get("gross_churn_latest", 0.0)),
-            "churn_auc_temporal_test": churn_auc,
-            "next_purchase_auc_temporal_test": next_purchase_auc,
+            "nrr_latest": nrr,
+            "gross_churn_latest": gross_churn,
         },
-        "checks": [
-            {
-                "check": "nrr_floor",
-                "threshold": DEFAULT_THRESHOLDS["nrr_floor"],
-                "actual": float(summary.get("nrr_latest", 0.0)),
-                "status": "pass"
-                if float(summary.get("nrr_latest", 0.0)) >= DEFAULT_THRESHOLDS["nrr_floor"]
-                else "fail",
-            },
-            {
-                "check": "gross_churn_ceiling",
-                "threshold": DEFAULT_THRESHOLDS["gross_churn_ceiling"],
-                "actual": float(summary.get("gross_churn_latest", 0.0)),
-                "status": "pass"
-                if float(summary.get("gross_churn_latest", 0.0)) <= DEFAULT_THRESHOLDS["gross_churn_ceiling"]
-                else "fail",
-            },
-            {
-                "check": "freshness_max_days",
-                "threshold": DEFAULT_THRESHOLDS["freshness_max_days"],
-                "actual": freshness_days,
-                "status": "pass"
-                if freshness_days is not None and freshness_days <= DEFAULT_THRESHOLDS["freshness_max_days"]
-                else "fail",
-            },
-        ],
+        "checks": checks,
         "generated_at": pd.Timestamp.utcnow().isoformat(),
     }
 
@@ -230,14 +217,14 @@ def generate_executive_insight_report(
     thresholds: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     rules = {**DEFAULT_THRESHOLDS, **(thresholds or {})}
-    nrr = float(summary.get("nrr_latest", 0.0))
-    churn = float(summary.get("gross_churn_latest", 0.0))
+    nrr = summary.get("nrr_latest")
+    churn = summary.get("gross_churn_latest")
     value_at_risk = float(summary.get("total_value_at_risk_usd", 0.0))
     top_50_risk = float(summary.get("top_50_value_at_risk_usd", 0.0))
     quality_score = float(scorecard.get("overall_score", 0.0))
 
     insights = []
-    if nrr < rules["nrr_floor"]:
+    if nrr is not None and nrr < rules["nrr_floor"]:
         insights.append(
             {
                 "type": "risk",
@@ -246,12 +233,15 @@ def generate_executive_insight_report(
                 "recommended_action": "Review top save motions and rebalance CSM capacity to P1 accounts.",
             }
         )
-    if churn > rules["gross_churn_ceiling"]:
+    if churn is not None and churn > rules["gross_churn_ceiling"]:
         insights.append(
             {
                 "type": "risk",
-                "headline": "Gross churn is outside target range.",
-                "detail": f"Gross churn is {churn:.1%}, above the {rules['gross_churn_ceiling']:.0%} ceiling.",
+                "headline": "Revenue from customers who stopped buying is above the limit.",
+                "detail": (
+                    f"Customers with no orders in the latest 12 months were {churn:.1%} of the previous "
+                    f"12-month revenue, above the {rules['gross_churn_ceiling']:.0%} ceiling."
+                ),
                 "recommended_action": "Escalate root-cause drill-down by segment and trigger retention campaign review.",
             }
         )
@@ -259,8 +249,11 @@ def generate_executive_insight_report(
         insights.append(
             {
                 "type": "opportunity",
-                "headline": "A concentrated recovery pocket exists in the top priority accounts.",
-                "detail": f"Top-50 accounts represent ${top_50_risk:,.0f} in revenue at risk.",
+                "headline": "Rules rank which customers to contact first.",
+                "detail": (
+                    f"The 50 highest-ranked customers add up to ${top_50_risk:,.0f} of rule-weighted spend. "
+                    "They come from a separate retail dataset, not from the sales data."
+                ),
                 "recommended_action": "Run an executive save sprint on the top accounts and monitor adoption outcomes weekly.",
             }
         )
@@ -278,7 +271,9 @@ def generate_executive_insight_report(
             {
                 "type": "status",
                 "headline": "Executive operating baseline is within target.",
-                "detail": f"Current value at risk is ${value_at_risk:,.0f} with quality score {quality_score:.1f}.",
+                "detail": (
+                    f"Rule-weighted spend is ${value_at_risk:,.0f} with quality score {quality_score:.1f}."
+                ),
                 "recommended_action": "Maintain weekly review cadence and expand instrumentation to realized outcomes.",
             }
         )

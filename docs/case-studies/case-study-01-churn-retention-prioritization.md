@@ -1,5 +1,7 @@
 # Case Study 01 - Churn Retention Prioritization
 
+> Illustrative scenario. It does not describe a real client, and no business result was measured.
+
 ## Context
 
 Retention teams had limited bandwidth and no unified ranking of accounts by financial risk.
@@ -22,7 +24,7 @@ Deploy a churn prioritization layer combining:
 - Applied quality checks before model scoring.
 - Exposed ranked action list in executive dashboard.
 
-## Outcome (Initial Baseline)
+## Expected Outcome
 
 - Clear ranking of top at-risk accounts by value.
 - Faster weekly retention planning cycle.

@@ -14,7 +14,7 @@
       "Create a weekly executive operating cadence"
     ],
     "typical_metrics": [
-      "Revenue at Risk",
+      "Rule-based Risk Score",
       "NRR",
       "Expansion Pipeline",
       "Recovery ROI"
@@ -38,7 +38,7 @@
   "kpi_focus": [
     "NRR",
     "Gross Churn",
-    "Revenue at Risk",
+    "Rule-based Risk Score",
     "Recovery ROI"
   ],
   "connectors": {
@@ -63,5 +63,5 @@
     "headline": "Protect recurring revenue with an executive command layer.",
     "value_proposition": "Unify revenue risk, action prioritization, and KPI governance for leadership reviews."
   },
-  "generated_at": "2026-04-09T00:16:32.525552+00:00"
+  "generated_at": "2027-01-01T23:19:34.288376+00:00"
 }

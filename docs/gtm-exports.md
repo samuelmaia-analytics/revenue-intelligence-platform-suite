@@ -22,5 +22,5 @@ For publication-ready static assets, see [docs/external-publication.md](./extern
 - creates a bridge from pre-sales assets to system-of-record workflows
 - gives proposal-ops and RevOps a clean starting point for automation
 
-## Copyright Note
-These exports are generated from proprietary platform assets. They are intended for controlled commercial handoff, not unrestricted redistribution.
+## License
+Code and generated materials are available under CC BY-NC 4.0: non-commercial use with attribution to Samuel Maia.

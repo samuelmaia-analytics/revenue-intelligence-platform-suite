@@ -1,219 +1,96 @@
-# Revenue Intelligence Platform Suite
+# Revenue Intelligence Suite
 
-[![Platform](https://img.shields.io/badge/Platform-Revenue%20Intelligence-0F172A)](https://github.com/samuelmaia-analytics/revenue-intelligence-platform-suite)
-[![App](https://img.shields.io/badge/Streamlit-Demo%20P%C3%BAblica-FF4B4B?logo=streamlit&logoColor=white)](https://revenue-intelligence-platform.streamlit.app/)
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+**Português** · [English](README.en.md)
 
-**Idioma:** `Português (BR)` | [English](README.en.md) | [Português (PT)](README.pt-PT.md)
+[![CI](https://github.com/samuelmaia-analytics/revenue-intelligence-platform-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/samuelmaia-analytics/revenue-intelligence-platform-suite/actions/workflows/ci.yml)
 
-> Empresas que acompanham receita, retenção e desempenho comercial costumam lidar com métricas espalhadas, definições inconsistentes e dificuldade para transformar sinais em prioridade de ação. Para enfrentar esse problema, construí uma plataforma de Revenue Intelligence que conecta ingestão, transformação, métricas governadas, qualidade, observabilidade, insights executivos, aplicações e acompanhamento de ações. O resultado é uma arquitetura reutilizável em que diferentes consumidores usam a mesma camada de métricas e regras, reduzindo ambiguidade e favorecendo decisões mais consistentes.
+A receita pode crescer enquanto clientes antigos param de comprar. Este projeto compara o que os mesmos clientes compraram em 12 meses e nos 12 anteriores, mostra quanto da receita vinha de quem não voltou e reúne tudo em um painel e uma API.
 
-**[→ Acessar demonstração](https://revenue-intelligence-platform.streamlit.app/)**
+[Abrir a demonstração](https://revenue-intelligence-platform-suite.streamlit.app/), em inglês e com dados públicos de exemplo.
 
----
+![Painel com a receita do último mês, a retenção dos mesmos clientes, a pontuação por regras e a recuperação simulada](assets/painel.png)
 
-## Resultados e capacidades
+## Como funciona
 
-a arquitetura centraliza sinais de receita e retenção, reutiliza definições governadas entre diferentes consumidores e permite priorizar riscos e oportunidades com uma base analítica mais consistente. Como projeto de portfólio, demonstra capacidade implementada sem atribuir resultados financeiros não medidos em uma empresa real.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrama-pt-claro.svg">
+  <img src="assets/diagrama-pt.svg" alt="Diagrama com a base de varejo e a base de vendas em caminhos separados, até a conferência, o painel e a API" width="840">
+</picture>
 
----
+- **Retenção por cliente.** Quem comprou no período anterior forma a base. Clientes novos ficam fora da conta, e o resultado não tem teto.
+- **Falha sempre visível.** O painel só mostra "Healthy" quando todas as checagens passam, mesmo que a nota geral seja alta.
+- **Arquivo inválido não segue.** O CI para se um resultado não cumprir o contrato. Um indicador fora da meta é informado, sem parar o CI.
 
-## O que este projeto resolve
+## O que aparece na demonstração
 
-Empresas com receita recorrente normalmente precisam combinar informações de clientes, vendas, retenção, indicadores e ações comerciais antes de decidir onde atuar primeiro.
-
-O Revenue Intelligence Platform Suite organiza esse fluxo em uma plataforma reutilizável que conecta ingestão, transformação, métricas governadas, qualidade, insights executivos, aplicações e acompanhamento das ações tomadas.
-
-O objetivo é responder perguntas como:
-
-- quais clientes ou contas representam maior risco de receita;
-- quais ações devem ser priorizadas primeiro;
-- quais KPIs são confiáveis para a tomada de decisão;
-- como acompanhar risco, oportunidade e evolução dos resultados;
-- como adaptar a mesma base analítica para diferentes contextos de negócio.
-
----
-
-## Visão da solução
-
-```mermaid
-flowchart LR
-    A[Fontes operacionais] --> B[Ingestão]
-    B --> C[Bronze]
-    C --> D[Silver]
-    D --> E[Gold]
-    E --> F[Métricas e KPIs governados]
-    F --> G[Insights e recomendações]
-    F --> H[Qualidade e observabilidade]
-    G --> I[Apps executivos e API]
-    H --> I
-    I --> J[Ações e acompanhamento]
-```
-
-![Blueprint da plataforma](./docs/assets/platform-blueprint.svg)
-
----
-
-## Principais entregas
-
-- Estrutura de dados em camadas para evolução de fontes brutas até métricas executivas.
-- Catálogo semântico para padronização de KPIs e regras de negócio.
-- Controles de qualidade, contratos, observabilidade e acompanhamento de freshness.
-- Dashboard executivo em Streamlit para acompanhamento de receita, risco, retenção e prioridades.
-- API em FastAPI para disponibilização das informações analíticas.
-- Camada de insights executivos baseada em métricas e regras controladas.
-- Configuração reutilizável para diferentes clientes, ambientes e pacotes de solução.
-- Geração de artefatos executivos e comerciais, incluindo review packs, propostas e microsites.
-- Controles de governança, privacidade e isolamento de informações por cliente.
-- Testes e validações automatizadas para apoiar a confiabilidade da plataforma.
-
----
-
-## Impacto demonstrado
-
-O projeto demonstra como uma solução analítica pode:
-
-- centralizar sinais de receita e retenção em uma visão executiva;
-- reduzir ambiguidade na interpretação de KPIs por meio de definições governadas;
-- priorizar riscos e oportunidades com base no impacto financeiro;
-- apoiar ciclos recorrentes de acompanhamento e tomada de decisão;
-- reutilizar uma mesma arquitetura para diferentes clientes e segmentos;
-- conectar análise de dados, governança, engenharia e contexto de negócio em um único produto analítico.
-
-> Este é um projeto de portfólio e demonstração. Os benefícios acima representam capacidades implementadas e objetivos de uso da plataforma, não resultados financeiros obtidos em uma empresa real.
-
----
-
-## Tecnologias
-
-| Área | Tecnologias e práticas |
+| Medida | Resultado em maio de 2005, último mês da base |
 |---|---|
-| Dados e Analytics | Python · Pandas · SQL |
-| Analytics Engineering | dbt · camadas Bronze/Silver/Gold · semantic metrics |
-| Machine Learning | scikit-learn · MLflow |
-| Qualidade e contratos | Pandera · contratos de dados · quality gates |
-| Aplicações | Streamlit · FastAPI |
-| Orquestração | Prefect |
-| Persistência e telemetria | DuckDB · SQLite |
-| Entrega | Docker Compose · automação por scripts |
-| Governança | LGPD baseline · retenção · RACI · isolamento por cliente |
+| Clientes que voltaram a comprar | 65 de 77 |
+| Retenção de receita (NRR) | 99,9% |
+| Receita anterior que vinha de quem não voltou | 19,6%, acima do limite de 10% |
+| Situação das checagens | "Watch", porque uma delas falhou |
 
----
+O NRR perto de 100% esconde a perda: quem ficou comprou mais e compensou quem saiu. Por isso os dois números aparecem juntos.
 
-## Pacotes de solução
+Para refazer os resultados, execute `python scripts/run_showcase_demo.py`.
 
-A arquitetura pode ser utilizada em diferentes frentes:
+## Como executar
 
-- **Revenue Command Center** — acompanhamento executivo de receita e prioridades.
-- **Retention Intelligence** — identificação e priorização de risco de churn e retenção.
-- **Executive KPI Governance** — definição, ownership, qualidade e consumo confiável de indicadores.
-- **Commercial Performance Analytics** — análise de desempenho comercial, segmentos, canais e margem.
-
-Mais detalhes estão em [`docs/solutions/`](./docs/solutions/).
-
----
-
-## Estrutura do projeto
-
-```text
-revenue-intelligence-platform-suite/
-├── apps/                    # dashboards, API e superfícies operacionais
-├── modules/                 # módulos de domínio e analytics
-├── packages/common/         # contratos, configuração e componentes reutilizáveis
-├── platform/                # componentes centrais da plataforma
-├── platform_connectors/     # conectores
-├── platform_observability/  # monitoramento e telemetria
-├── reports/showcase/        # evidências e resultados do showcase
-├── docs/                    # arquitetura, governança e documentação executiva
-└── tests/                   # testes e validações
-```
-
----
-
-## Como revisar este projeto em 5 minutos
-
-1. Acesse a **[demonstração pública](https://revenue-intelligence-platform.streamlit.app/)**.
-2. Observe a arquitetura apresentada neste README.
-3. Consulte [`docs/architecture.md`](./docs/architecture.md) para o desenho técnico completo.
-4. Veja os pacotes de solução em [`docs/solutions/`](./docs/solutions/).
-5. Consulte [`docs/proof.md`](./docs/proof.md) e [`docs/executive-brief.md`](./docs/executive-brief.md) para evidências e contexto executivo.
-
----
-
-## Execução local
-
-Instalação e validação:
+Use Python 3.11.
 
 ```bash
-make install
-make lint
-make test
+pip install -e ".[dev]"
+python scripts/run_showcase_demo.py
+streamlit run apps/executive-dashboard/app.py
 ```
 
-Executar showcase, aplicação e API:
+Para abrir a API:
 
 ```bash
-make showcase
-make app
-make api
+uvicorn apps.executive_api.main:app
 ```
 
-Stack local:
+Para rodar os testes:
 
 ```bash
-make demo-stack
+pytest
+python scripts/validate_showcase_artifacts.py
 ```
 
----
+## O que há no repositório
 
-## Governança e GenAI
+| Pasta | Conteúdo |
+|---|---|
+| `apps/` | Painel em Streamlit e API em FastAPI |
+| `packages/common/` | Cálculo da retenção, checagens e contratos |
+| `platform_connectors/` | Gravação em SQLite ou DuckDB |
+| `modules/` | Cinco projetos de análise reunidos, um deles com dbt e scikit-learn |
+| `dist/` | Exemplos de propostas e relatórios para clientes fictícios |
 
-A camada de geração de insights foi estruturada para trabalhar sobre métricas e regras controladas, com fallback determinístico e artefatos persistidos para revisão. A proposta é utilizar GenAI como apoio à interpretação, sem substituir os controles de qualidade e governança da plataforma.
+## Limites
 
-Documentação relacionada:
+- As duas bases são públicas, do Kaggle, e não têm ligação entre si: [vendas de 2003 a 2005](https://www.kaggle.com/datasets/kyanyoga/sample-sales-data) e 350 clientes de varejo.
+- A pontuação por regras usa pesos fixos: 50% tempo sem comprar, 35% satisfação e 15% gasto. Ela ordena contatos e não prevê perda de receita.
+- A recuperação exibida é uma simulação com o percentual escolhido na tela. Nenhum ganho foi medido.
+- O modelo de churn é um exemplo técnico. As datas dos pedidos são simuladas, e por isso sua precisão não é divulgada.
+- As vendas incluem pedidos cancelados, em espera e em disputa. Sem os cancelados, o NRR seria de 95,1%.
+- Os arquivos em `dist/` são de uma versão anterior e ainda trazem os números do cálculo antigo.
 
-- [`docs/genai-governance.md`](./docs/genai-governance.md)
-- [`docs/semantic-metric-layer.md`](./docs/semantic-metric-layer.md)
-- [`docs/privacy-and-lgpd-policy.md`](./docs/privacy-and-lgpd-policy.md)
-- [`docs/governance-raci.md`](./docs/governance-raci.md)
-- [`docs/compliance-checklist.md`](./docs/compliance-checklist.md)
+## Documentação
 
----
-
-## Documentação técnica
-
-Para detalhes de implementação, consulte:
-
-- [Arquitetura](./docs/architecture.md)
-- [Documentação geral](./docs/README.md)
-- [Prova e evidências](./docs/proof.md)
-- [Resumo executivo](./docs/executive-brief.md)
-- [Scorecard de KPIs](./docs/kpi-scorecard.md)
-- [Roadmap de productização](./docs/productization-roadmap.md)
-- [Guia Docker Compose](./docs/docker-compose.md)
-
----
-
-## Links
-
-- **Demo:** https://revenue-intelligence-platform.streamlit.app/
-- **Repositório:** https://github.com/samuelmaia-analytics/revenue-intelligence-platform-suite
-- **LinkedIn:** https://www.linkedin.com/in/samuelmaia-analytics/
-
----
-
-## Autor
-
-**Samuel de Andrade Maia — Engenheiro de Dados | Analytics Engineer**
-
-Atuo na **Avanade** desde **outubro de 2026**, em Engenharia de Dados. Este é um **projeto pessoal de portfólio**; suas implementações, dados e resultados não representam entregas da Avanade ou de seus clientes.
-
-[LinkedIn](https://www.linkedin.com/in/samuelmaia-analytics/) · [Portfólio](https://www.samuelmaia-analytics.com.br/) · [Currículo em PDF](https://samuelmaia-analytics.github.io/samuelmaia-analytics/assets/Samuel_Maia_Curriculo.pdf)
-
----
+- [Arquitetura](docs/architecture.md)
+- [Definição dos indicadores](docs/semantic-metric-layer.md)
+- [Regras dos textos do painel](docs/insight-rules.md)
+- [Contratos de dados](docs/data-contracts.md)
+- [Privacidade e LGPD](docs/privacy-and-lgpd-policy.md)
+- [Índice completo](docs/README.md)
 
 ## Licença
 
-Este trabalho está licenciado sob Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+[CC BY-NC 4.0](LICENSE): uso não comercial, com atribuição. Módulos com arquivo `LICENSE` próprio seguem a licença indicada nele.
 
-Consulte o arquivo [LICENSE](./LICENSE) para os termos aplicáveis.
+## Autor
+
+**Samuel de Andrade Maia**, Analyst, Data Engineering na Avanade desde outubro de 2026. Este é um projeto pessoal. O código, os dados e os resultados não representam entregas da Avanade nem de seus clientes.
+
+[LinkedIn](https://www.linkedin.com/in/samuelmaia-analytics/) · [Portfólio](https://www.samuelmaia-analytics.com.br/) · [Currículo em PDF](https://samuelmaia-analytics.github.io/samuelmaia-analytics/assets/Samuel_Maia_Curriculo.pdf)

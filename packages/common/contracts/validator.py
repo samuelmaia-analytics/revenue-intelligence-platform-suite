@@ -12,6 +12,7 @@ SCHEMA_TYPE_MAP = {
     "boolean": bool,
     "object": dict,
     "array": list,
+    "null": type(None),
 }
 
 
@@ -45,10 +46,12 @@ def validate_contract(payload: dict[str, Any], schema_file_name: str) -> list[st
         if key not in payload:
             continue
         expected_type = rule.get("type")
-        if expected_type not in SCHEMA_TYPE_MAP:
+        accepted = expected_type if isinstance(expected_type, list) else [expected_type]
+        unsupported = [name for name in accepted if name not in SCHEMA_TYPE_MAP]
+        if unsupported:
             errors.append(f"Unsupported type '{expected_type}' for key '{key}'")
             continue
-        if not isinstance(payload[key], SCHEMA_TYPE_MAP[expected_type]):
+        if not any(isinstance(payload[key], SCHEMA_TYPE_MAP[name]) for name in accepted):
             errors.append(
                 f"Invalid type for '{key}': expected {expected_type}, got {type(payload[key]).__name__}"
             )

@@ -15,28 +15,28 @@
       "metric_id": "nrr_latest",
       "display_name": "Net Revenue Retention",
       "domain": "retention",
-      "formula": "current period retained revenue / prior period revenue proxy",
-      "grain": "month",
+      "formula": "latest 12-month revenue of the previous 12-month customers / their previous 12-month revenue",
+      "grain": "month, rolling 12 months",
       "source_artifact": "reports/showcase/summary.json",
       "executive_use": "Monitor retention momentum and expansion resilience."
     },
     {
       "metric_id": "gross_churn_latest",
-      "display_name": "Gross Revenue Churn",
+      "display_name": "Lost-Customer Revenue",
       "domain": "retention",
-      "formula": "1 - nrr_latest proxy",
-      "grain": "month",
+      "formula": "previous 12-month revenue of customers with no orders in the latest 12 months / previous 12-month revenue",
+      "grain": "month, rolling 12 months",
       "source_artifact": "reports/showcase/summary.json",
       "executive_use": "Identify whether churn pressure is outside operating guardrails."
     },
     {
       "metric_id": "total_value_at_risk_usd",
-      "display_name": "Total Value at Risk",
+      "display_name": "Rule-Weighted Spend",
       "domain": "executive_actioning",
       "formula": "sum(total_spend * risk_score)",
       "grain": "account",
       "source_artifact": "reports/showcase/summary.json",
-      "executive_use": "Size the revenue exposure to prioritize interventions."
+      "executive_use": "Rank who to contact first. Fixed weights on a separate retail dataset, not a loss forecast."
     },
     {
       "metric_id": "adoption_rate",
@@ -51,7 +51,7 @@
       "metric_id": "overall_score",
       "display_name": "Data Quality Score",
       "domain": "governance",
-      "formula": "composite score based on freshness, churn, and model quality thresholds",
+      "formula": "100 minus deductions for NRR, lost-customer revenue and file age outside their limits",
       "grain": "snapshot",
       "source_artifact": "reports/showcase/data_quality_scorecard.json",
       "executive_use": "Qualify whether decision outputs are healthy enough to scale."

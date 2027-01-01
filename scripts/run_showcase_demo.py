@@ -19,6 +19,7 @@ try:
         load_solution_configuration,
     )
     from common.contracts import validate_contract
+    from common.retention import build_monthly_telemetry
     from platform_connectors import (
         DuckDBTelemetryConnector,
         SQLiteTelemetryConnector,
@@ -40,6 +41,7 @@ except ModuleNotFoundError:
         load_solution_configuration,
     )
     from common.contracts import validate_contract
+    from common.retention import build_monthly_telemetry
     from platform_connectors import (
         DuckDBTelemetryConnector,
         SQLiteTelemetryConnector,
@@ -52,7 +54,6 @@ SALES_PATH = ROOT / "modules" / "analise-vendas-python" / "dados_processados" / 
 CUSTOMER_PATH = (
     ROOT / "modules" / "revenue-intelligence" / "data" / "raw" / "E-commerce Customer Behavior - Sheet1.csv"
 )
-MODEL_METRICS_PATH = ROOT / "modules" / "revenue-intelligence" / "data" / "processed" / "metrics_report.json"
 OUTPUT_DIR = ROOT / "reports" / "showcase"
 TELEMETRY_DB_PATH = OUTPUT_DIR / "enterprise_telemetry.sqlite"
 TELEMETRY_DUCKDB_PATH = OUTPUT_DIR / "enterprise_telemetry.duckdb"
@@ -100,15 +101,7 @@ def main() -> None:
     sales_df["ORDERDATE"] = pd.to_datetime(sales_df["ORDERDATE"], errors="coerce")
     sales_df["SALES"] = pd.to_numeric(sales_df["SALES"], errors="coerce").fillna(0)
     sales_df = sales_df.dropna(subset=["ORDERDATE"]).copy()
-    sales_df["month"] = sales_df["ORDERDATE"].dt.to_period("M").astype(str)
-    monthly_revenue = sales_df.groupby("month", as_index=False)["SALES"].sum().sort_values("month")
-
-    if len(monthly_revenue) >= 2:
-        monthly_revenue["nrr_proxy"] = (
-            monthly_revenue["SALES"] / monthly_revenue["SALES"].shift(1)
-        ).fillna(1.0).clip(lower=0.6, upper=1.2)
-    else:
-        monthly_revenue["nrr_proxy"] = 1.0
+    monthly_revenue = build_monthly_telemetry(sales_df)
 
     customer_df = pd.read_csv(CUSTOMER_PATH)
     risk_df = build_risk_score(customer_df)
@@ -124,22 +117,13 @@ def main() -> None:
         telemetry_artifact = TELEMETRY_DB_PATH
     latest_kpis = telemetry.fetch_latest_kpis()
 
-    with MODEL_METRICS_PATH.open("r", encoding="utf-8") as fp:
-        model_metrics = json.load(fp)
-
     summary = {
         "latest_month": latest_kpis["latest_month"] or "",
         "latest_revenue_usd": float(latest_kpis["latest_revenue_usd"]),
-        "nrr_latest": float(latest_kpis["nrr_latest"]),
-        "gross_churn_latest": float(latest_kpis["gross_churn_latest"]),
+        "nrr_latest": latest_kpis["nrr_latest"],
+        "gross_churn_latest": latest_kpis["gross_churn_latest"],
         "total_value_at_risk_usd": float(risk_df["Revenue at Risk (USD)"].sum()),
         "top_50_value_at_risk_usd": float(top_actions["Revenue at Risk (USD)"].sum()),
-        "churn_auc_temporal_test": float(
-            model_metrics.get("churn", {}).get("temporal_test_roc_auc", 0.0)
-        ),
-        "next_purchase_auc_temporal_test": float(
-            model_metrics.get("next_purchase_30d", {}).get("temporal_test_roc_auc", 0.0)
-        ),
         "telemetry_source": latest_kpis["source_system"],
     }
 
@@ -159,7 +143,6 @@ def main() -> None:
         summary=summary,
         monthly_revenue=monthly_revenue,
         risk_df=risk_df,
-        model_metrics=model_metrics,
         customer_file_path=CUSTOMER_PATH,
         sales_file_path=SALES_PATH,
     )

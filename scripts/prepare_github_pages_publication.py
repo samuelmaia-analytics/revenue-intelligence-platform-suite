@@ -75,7 +75,7 @@ def main() -> None:
       <h1>Published Deal Rooms</h1>
       <p>Latest prepared publication target:</p>
       <p><a href="./{room_slug}/index.html">{proposal_client_name} | {deal_name}</a></p>
-      <p>Copyright (c) 2026 Samuel Maia. Public visibility does not grant reuse, redistribution, sublicensing, or derivative rights.</p>
+      <p>Copyright (c) 2026 Samuel Maia. Licensed under CC BY-NC 4.0.</p>
     </div>
   </div>
 </body>

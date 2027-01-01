@@ -60,14 +60,13 @@ def test_showcase_main_generates_contract_valid_summary(tmp_path: Path, monkeypa
 
     sales_path = tmp_path / "sales.csv"
     customer_path = tmp_path / "customers.csv"
-    metrics_path = tmp_path / "metrics_report.json"
     output_dir = tmp_path / "showcase"
 
     pd.DataFrame(
         [
-            {"ORDERDATE": "2026-01-10", "SALES": 1000.0},
-            {"ORDERDATE": "2026-02-10", "SALES": 1100.0},
-            {"ORDERDATE": "2026-02-25", "SALES": 400.0},
+            {"ORDERDATE": "2026-01-10", "CUSTOMERNAME": "A", "SALES": 1000.0},
+            {"ORDERDATE": "2026-02-10", "CUSTOMERNAME": "A", "SALES": 1100.0},
+            {"ORDERDATE": "2026-02-25", "CUSTOMERNAME": "B", "SALES": 400.0},
         ]
     ).to_csv(sales_path, index=False)
     pd.DataFrame(
@@ -92,19 +91,8 @@ def test_showcase_main_generates_contract_valid_summary(tmp_path: Path, monkeypa
             },
         ]
     ).to_csv(customer_path, index=False)
-    metrics_path.write_text(
-        json.dumps(
-            {
-                "churn": {"temporal_test_roc_auc": 0.81},
-                "next_purchase_30d": {"temporal_test_roc_auc": 0.77},
-            }
-        ),
-        encoding="utf-8",
-    )
-
     monkeypatch.setattr(showcase, "SALES_PATH", sales_path)
     monkeypatch.setattr(showcase, "CUSTOMER_PATH", customer_path)
-    monkeypatch.setattr(showcase, "MODEL_METRICS_PATH", metrics_path)
     monkeypatch.setattr(showcase, "OUTPUT_DIR", output_dir)
     monkeypatch.setattr(showcase, "TELEMETRY_DB_PATH", output_dir / "enterprise_telemetry.sqlite")
     monkeypatch.setattr(showcase, "TELEMETRY_DUCKDB_PATH", output_dir / "enterprise_telemetry.duckdb")
@@ -133,6 +121,7 @@ def test_showcase_main_generates_contract_valid_summary(tmp_path: Path, monkeypa
     assert not validate_contract(summary, "showcase_summary.schema.json")
     assert summary["latest_month"] == "2026-02"
     assert summary["latest_revenue_usd"] == 1500.0
+    assert summary["nrr_latest"] is None  # dois meses não permitem comparar dois anos
     assert summary["top_50_value_at_risk_usd"] <= summary["total_value_at_risk_usd"]
     assert solution_profile["multi_tenant_ready"] is True
     assert quality_scorecard["status"] in {"healthy", "watch", "critical"}
