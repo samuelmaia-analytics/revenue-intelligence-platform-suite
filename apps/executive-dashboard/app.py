@@ -63,7 +63,7 @@ with st.sidebar:
 SHOWCASE_DIR = ROOT / "reports" / "showcase"
 
 
-@st.cache_data(show_spinner=False)
+# Not cached: a new release replaces these small files while the app is running.
 def load_showcase_artifact(file_name: str) -> dict:
     artifact_path = SHOWCASE_DIR / file_name
     if not artifact_path.exists():
@@ -71,7 +71,7 @@ def load_showcase_artifact(file_name: str) -> dict:
     return pd.read_json(artifact_path, typ="series").to_dict()
 
 
-@st.cache_data(show_spinner=False)
+# Not cached: a new release replaces these small files while the app is running.
 def load_json_artifact(file_name: str) -> dict:
     artifact_path = SHOWCASE_DIR / file_name
     if not artifact_path.exists():
