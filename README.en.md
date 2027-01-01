@@ -65,16 +65,14 @@ python scripts/validate_showcase_artifacts.py
 | `packages/common/` | Retention calculation, checks and contracts |
 | `platform_connectors/` | Storage in SQLite or DuckDB |
 | `modules/` | Five analytics projects brought together, one of them with dbt and scikit-learn |
-| `dist/` | Example proposals and reports for fictional clients |
 
 ## Limits
 
-- Both datasets are public, from Kaggle, and are not linked: [sales from 2003 to 2005](https://www.kaggle.com/datasets/kyanyoga/sample-sales-data) and 350 retail customers.
+- Both datasets are public, from Kaggle, and are not linked: [sales from 2003 to 2005](https://www.kaggle.com/datasets/kyanyoga/sample-sales-data) and 350 customers from "E-commerce Customer Behavior".
 - The rule-based score uses fixed weights: 50% time since last purchase, 35% satisfaction and 15% spend. It ranks contacts and does not predict revenue loss.
 - The recovery shown is a simulation based on the percentage chosen on screen. No gain was measured.
 - The churn model is a technical example. Its order dates are simulated, so its accuracy is not reported.
 - Sales include cancelled, on-hold and disputed orders. Without the cancelled ones, NRR would be 95.1%.
-- The files in `dist/` come from an earlier version and still show numbers from the old calculation.
 
 ## Documentation
 
