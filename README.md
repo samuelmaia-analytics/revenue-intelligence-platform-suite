@@ -65,16 +65,14 @@ python scripts/validate_showcase_artifacts.py
 | `packages/common/` | Cálculo da retenção, checagens e contratos |
 | `platform_connectors/` | Gravação em SQLite ou DuckDB |
 | `modules/` | Cinco projetos de análise reunidos, um deles com dbt e scikit-learn |
-| `dist/` | Exemplos de propostas e relatórios para clientes fictícios |
 
 ## Limites
 
-- As duas bases são públicas, do Kaggle, e não têm ligação entre si: [vendas de 2003 a 2005](https://www.kaggle.com/datasets/kyanyoga/sample-sales-data) e 350 clientes de varejo.
+- As duas bases são públicas, do Kaggle, e não têm ligação entre si: [vendas de 2003 a 2005](https://www.kaggle.com/datasets/kyanyoga/sample-sales-data) e 350 clientes da base "E-commerce Customer Behavior".
 - A pontuação por regras usa pesos fixos: 50% tempo sem comprar, 35% satisfação e 15% gasto. Ela ordena contatos e não prevê perda de receita.
 - A recuperação exibida é uma simulação com o percentual escolhido na tela. Nenhum ganho foi medido.
 - O modelo de churn é um exemplo técnico. As datas dos pedidos são simuladas, e por isso sua precisão não é divulgada.
 - As vendas incluem pedidos cancelados, em espera e em disputa. Sem os cancelados, o NRR seria de 95,1%.
-- Os arquivos em `dist/` são de uma versão anterior e ainda trazem os números do cálculo antigo.
 
 ## Documentação
 
