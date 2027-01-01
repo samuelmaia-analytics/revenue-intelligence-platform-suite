@@ -114,7 +114,7 @@ def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     return sales_df, customer_df
 
 
-@st.cache_data(show_spinner=False)
+# Not cached: a new release replaces these small files while the app is running.
 def load_showcase_summary() -> dict:
     if not SHOWCASE_SUMMARY_PATH.exists():
         return {}
@@ -122,7 +122,7 @@ def load_showcase_summary() -> dict:
         return json.load(fp)
 
 
-@st.cache_data(show_spinner=False)
+# Not cached: a new release replaces these small files while the app is running.
 def load_json_artifact(path: Path) -> dict:
     if not path.exists():
         return {}
