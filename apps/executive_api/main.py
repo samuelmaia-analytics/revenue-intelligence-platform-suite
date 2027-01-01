@@ -38,11 +38,13 @@ app = FastAPI(
     version="1.1.0",
     description=(
         "Serving layer for executive summary, scorecards, insights, and client adaptation profiles. "
-        "This API and its generated executive assets are proprietary to Samuel Maia. "
-        "Public documentation or runtime access does not grant reuse, redistribution, or sublicensing rights."
+        "Code and generated materials are available under CC BY-NC 4.0."
     ),
     contact={"name": "Samuel Maia"},
-    license_info={"name": "Proprietary - All rights reserved"},
+    license_info={
+        "name": "CC BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    },
 )
 
 SHOWCASE_DIR = ROOT / "reports" / "showcase"

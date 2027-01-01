@@ -90,7 +90,7 @@ def main() -> None:
                 f"Package: {crm_handoff['package']}",
                 "",
                 "## Why This Deal Matters",
-                f"- Current value at risk: ${crm_handoff['value_at_risk_usd']:,.0f}",
+                f"- Rule-weighted spend (separate dataset): ${crm_handoff['value_at_risk_usd']:,.0f}",
                 f"- Quality score: {crm_handoff['quality_score']:.1f}",
                 f"- Top executive signal: {crm_handoff['top_insight']}",
                 "",

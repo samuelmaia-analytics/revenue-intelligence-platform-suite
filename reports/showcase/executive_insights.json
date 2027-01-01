@@ -12,7 +12,7 @@
       "Create a weekly executive operating cadence"
     ],
     "typical_metrics": [
-      "Revenue at Risk",
+      "Rule-based Risk Score",
       "NRR",
       "Expansion Pipeline",
       "Recovery ROI"
@@ -70,11 +70,17 @@
   ],
   "insights": [
     {
+      "type": "risk",
+      "headline": "Revenue from customers who stopped buying is above the limit.",
+      "detail": "Customers with no orders in the latest 12 months were 19.6% of the previous 12-month revenue, above the 10% ceiling.",
+      "recommended_action": "Escalate root-cause drill-down by segment and trigger retention campaign review."
+    },
+    {
       "type": "opportunity",
-      "headline": "A concentrated recovery pocket exists in the top priority accounts.",
-      "detail": "Top-50 accounts represent $29,130 in revenue at risk.",
+      "headline": "Rules rank which customers to contact first.",
+      "detail": "The 50 highest-ranked customers add up to $29,130 of rule-weighted spend. They come from a separate retail dataset, not from the sales data.",
       "recommended_action": "Run an executive save sprint on the top accounts and monitor adoption outcomes weekly."
     }
   ],
-  "generated_at": "2026-04-09T00:16:32.527539+00:00"
+  "generated_at": "2027-01-01T23:19:34.289378+00:00"
 }

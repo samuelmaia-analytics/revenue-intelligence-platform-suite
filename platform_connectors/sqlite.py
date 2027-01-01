@@ -6,15 +6,15 @@ from typing import Any
 
 import pandas as pd
 
-from .base import TelemetryConnector
+from .base import TELEMETRY_COLUMNS, TelemetryConnector, build_telemetry_rows, latest_kpis
 
 
 TELEMETRY_TABLE_SQL = """
-CREATE TABLE IF NOT EXISTS revenue_telemetry (
+CREATE TABLE revenue_telemetry (
     month TEXT PRIMARY KEY,
     revenue_usd REAL NOT NULL,
-    nrr REAL NOT NULL,
-    gross_churn REAL NOT NULL,
+    nrr REAL,
+    gross_churn REAL,
     source_system TEXT NOT NULL,
     ingested_at TEXT NOT NULL
 );
@@ -29,16 +29,7 @@ class SQLiteTelemetryConnector(TelemetryConnector):
 
     def fetch_monthly_revenue_telemetry(self) -> pd.DataFrame:
         if not self.db_path.exists():
-            return pd.DataFrame(
-                columns=[
-                    "month",
-                    "revenue_usd",
-                    "nrr",
-                    "gross_churn",
-                    "source_system",
-                    "ingested_at",
-                ]
-            )
+            return pd.DataFrame(columns=TELEMETRY_COLUMNS)
         with sqlite3.connect(self.db_path) as conn:
             return pd.read_sql_query(
                 """
@@ -50,54 +41,15 @@ class SQLiteTelemetryConnector(TelemetryConnector):
             )
 
     def fetch_latest_kpis(self) -> dict[str, Any]:
-        telemetry = self.fetch_monthly_revenue_telemetry()
-        if telemetry.empty:
-            return {
-                "latest_month": None,
-                "latest_revenue_usd": 0.0,
-                "nrr_latest": 1.0,
-                "gross_churn_latest": 0.0,
-                "source_system": "sqlite-enterprise-mock",
-            }
-        latest = telemetry.iloc[-1]
-        return {
-            "latest_month": str(latest["month"]),
-            "latest_revenue_usd": float(latest["revenue_usd"]),
-            "nrr_latest": float(latest["nrr"]),
-            "gross_churn_latest": float(latest["gross_churn"]),
-            "source_system": str(latest["source_system"]),
-        }
+        return latest_kpis(self.fetch_monthly_revenue_telemetry())
 
 
 def seed_demo_telemetry(db_path: Path, monthly_revenue: pd.DataFrame) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
-    if monthly_revenue.empty:
-        rows = pd.DataFrame(
-            [
-                {
-                    "month": "1970-01",
-                    "revenue_usd": 0.0,
-                    "nrr": 1.0,
-                    "gross_churn": 0.0,
-                    "source_system": "crm-billing-snapshot",
-                    "ingested_at": pd.Timestamp.utcnow().isoformat(),
-                }
-            ]
-        )
-    else:
-        rows = monthly_revenue.rename(columns={"SALES": "revenue_usd"}).copy()
-        rows["nrr"] = (rows["revenue_usd"] / rows["revenue_usd"].shift(1)).fillna(1.0).clip(
-            lower=0.6, upper=1.2
-        )
-        rows["gross_churn"] = (1 - rows["nrr"]).clip(lower=0)
-        rows["source_system"] = "crm-billing-snapshot"
-        rows["ingested_at"] = pd.Timestamp.utcnow().isoformat()
-        rows = rows[
-            ["month", "revenue_usd", "nrr", "gross_churn", "source_system", "ingested_at"]
-        ]
-
+    rows = build_telemetry_rows(monthly_revenue)
     with sqlite3.connect(db_path) as conn:
+        # The table is rebuilt from the sample data on every run.
+        conn.execute("DROP TABLE IF EXISTS revenue_telemetry")
         conn.execute(TELEMETRY_TABLE_SQL)
-        conn.execute("DELETE FROM revenue_telemetry")
         rows.to_sql("revenue_telemetry", conn, if_exists="append", index=False)

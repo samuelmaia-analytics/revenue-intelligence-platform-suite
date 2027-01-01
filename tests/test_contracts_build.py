@@ -37,8 +37,6 @@ def test_versioned_contracts_are_compatible_with_current_payloads() -> None:
         "gross_churn_latest": 0.07,
         "total_value_at_risk_usd": 150.0,
         "top_50_value_at_risk_usd": 150.0,
-        "churn_auc_temporal_test": 0.81,
-        "next_purchase_auc_temporal_test": 0.78,
         "telemetry_source": "sqlite",
     }
     report = {

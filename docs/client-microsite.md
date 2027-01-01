@@ -17,5 +17,5 @@ python scripts/build_client_microsite.py
 - package proposal and executive review narrative in one lightweight artifact
 - reuse the same runtime-backed content for pre-sales and delivery handoff
 
-## Copyright Note
-Public or client-facing presentation does not transfer authorship or reuse rights. Copyright and repository ownership remain with Samuel Maia unless otherwise licensed in writing.
+## License
+Code and generated materials are available under CC BY-NC 4.0: non-commercial use with attribution to Samuel Maia.

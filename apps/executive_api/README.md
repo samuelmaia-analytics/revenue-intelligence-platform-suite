@@ -38,4 +38,4 @@ The API is not only a demo companion. It is the serving surface that turns showc
 ## Security And Access
 - public diagnostics remain available through `/health`
 - SSO can be enforced through the trusted-header pattern documented in [docs/sso.md](../../docs/sso.md)
-- proprietary rights still apply even when endpoints are exposed in demo mode
+- code and generated materials are available under [CC BY-NC 4.0](../../LICENSE)

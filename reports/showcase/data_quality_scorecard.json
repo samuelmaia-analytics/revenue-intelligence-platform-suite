@@ -1,37 +1,35 @@
 {
-  "scorecard_version": "1.0.0",
-  "overall_score": 88.7,
-  "status": "healthy",
+  "scorecard_version": "2.0.0",
+  "overall_score": 90.4,
+  "status": "watch",
   "dimensions": {
-    "freshness_days": 33,
-    "data_currency_days": 7617,
+    "freshness_days": 0,
+    "data_currency_days": 7884,
     "source_rows_sales": 29,
     "source_rows_customers": 350,
     "critical_accounts": 26,
-    "nrr_latest": 1.2,
-    "gross_churn_latest": 0.0,
-    "churn_auc_temporal_test": 0.9285714285714286,
-    "next_purchase_auc_temporal_test": 0.6166666666666667
+    "nrr_latest": 0.9985112728586364,
+    "gross_churn_latest": 0.19632797743962446
   },
   "checks": [
     {
       "check": "nrr_floor",
       "threshold": 0.9,
-      "actual": 1.2,
+      "actual": 0.9985112728586364,
       "status": "pass"
     },
     {
       "check": "gross_churn_ceiling",
       "threshold": 0.1,
-      "actual": 0.0,
-      "status": "pass"
+      "actual": 0.19632797743962446,
+      "status": "fail"
     },
     {
       "check": "freshness_max_days",
       "threshold": 30,
-      "actual": 33,
-      "status": "fail"
+      "actual": 0,
+      "status": "pass"
     }
   ],
-  "generated_at": "2026-04-09T00:16:32.526394+00:00"
+  "generated_at": "2027-01-01T23:19:34.289378+00:00"
 }

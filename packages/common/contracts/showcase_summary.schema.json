@@ -8,19 +8,15 @@
     "gross_churn_latest",
     "total_value_at_risk_usd",
     "top_50_value_at_risk_usd",
-    "churn_auc_temporal_test",
-    "next_purchase_auc_temporal_test",
     "telemetry_source"
   ],
   "properties": {
     "latest_month": { "type": "string" },
     "latest_revenue_usd": { "type": "number" },
-    "nrr_latest": { "type": "number" },
-    "gross_churn_latest": { "type": "number" },
+    "nrr_latest": { "type": ["number", "null"] },
+    "gross_churn_latest": { "type": ["number", "null"] },
     "total_value_at_risk_usd": { "type": "number" },
     "top_50_value_at_risk_usd": { "type": "number" },
-    "churn_auc_temporal_test": { "type": "number" },
-    "next_purchase_auc_temporal_test": { "type": "number" },
     "telemetry_source": { "type": "string" }
   }
 }

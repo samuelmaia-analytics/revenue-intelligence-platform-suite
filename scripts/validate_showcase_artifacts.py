@@ -61,11 +61,18 @@ def main() -> None:
     scorecard_target = config.get("governance", {}).get("scorecard_target", 85)
     freshness_sla_days = config.get("governance", {}).get("freshness_sla_days", 30)
 
+    # Invalid artifacts block the run. A KPI outside its target is a result to report.
     failures: list[str] = []
-    if float(summary["nrr_latest"]) < nrr_floor:
-        failures.append(f"NRR below floor: {summary['nrr_latest']} < {nrr_floor}")
-    if float(summary["gross_churn_latest"]) > gross_churn_ceiling:
-        failures.append(f"Gross churn above ceiling: {summary['gross_churn_latest']} > {gross_churn_ceiling}")
+    outside_target: list[str] = []
+    nrr = summary["nrr_latest"]
+    gross_churn = summary["gross_churn_latest"]
+    if nrr is not None and nrr < nrr_floor:
+        outside_target.append(f"NRR {nrr:.1%} < {nrr_floor:.0%}")
+    if gross_churn is not None and gross_churn > gross_churn_ceiling:
+        outside_target.append(f"gross churn {gross_churn:.1%} > {gross_churn_ceiling:.0%}")
+    failed_checks = [check["check"] for check in scorecard["checks"] if check["status"] != "pass"]
+    if scorecard["status"] == "healthy" and (failed_checks or outside_target):
+        failures.append(f"Scorecard is healthy with open checks: {failed_checks or outside_target}")
     if float(scorecard["overall_score"]) < max(scorecard_target - 5, 0):
         failures.append(
             f"Quality score below tolerated floor: {scorecard['overall_score']} < {max(scorecard_target - 5, 0)}"
@@ -81,6 +88,8 @@ def main() -> None:
     if failures:
         raise SystemExit("Showcase validation failed: " + "; ".join(failures))
 
+    for item in outside_target:
+        print(f"Outside target: {item}")
     print("Showcase artifacts validated successfully.")
 
 

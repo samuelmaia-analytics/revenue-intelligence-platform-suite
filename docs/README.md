@@ -8,7 +8,7 @@ Central navigation for architecture, governance, commercial packaging, executive
 - [data-contracts.md](./data-contracts.md)
 - [data-retention-matrix.md](./data-retention-matrix.md)
 - [semantic-metric-layer.md](./semantic-metric-layer.md)
-- [genai-governance.md](./genai-governance.md)
+- [insight-rules.md](./insight-rules.md)
 - [docker-compose.md](./docker-compose.md)
 - [commands-reference.md](./commands-reference.md)
 - [privacy-and-lgpd-policy.md](./privacy-and-lgpd-policy.md)

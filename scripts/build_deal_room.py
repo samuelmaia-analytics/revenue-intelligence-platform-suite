@@ -89,7 +89,7 @@ def main() -> None:
                 "## Why This Deal Room Exists",
                 "Use this directory as a sales engineering handoff for discovery, proposal review, and executive follow-up.",
                 "",
-                f"Current value at risk: ${proposal.get('summary', {}).get('total_value_at_risk_usd', 0.0):,.0f}",
+                f"Rule-weighted spend (separate dataset): ${proposal.get('summary', {}).get('total_value_at_risk_usd', 0.0):,.0f}",
                 f"Current quality score: {proposal.get('scorecard', {}).get('overall_score', 0.0):.1f}",
                 f"Recommended package: {solution_profile.get('package', {}).get('delivery_model', 'n/a')}",
                 "",

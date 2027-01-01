@@ -14,6 +14,7 @@ if str(ROOT / "packages") not in sys.path:
     sys.path.insert(0, str(ROOT / "packages"))
 
 from common.configuration import load_solution_configuration  # noqa: E402
+from common.retention import format_ratio  # noqa: E402
 from scripts.build_synthetic_benchmark import main as build_synthetic_benchmark  # noqa: E402
 
 
@@ -72,9 +73,9 @@ def main() -> None:
         f"- {narrative.get('value_proposition', '')}",
         "",
         "## Business Case",
-        f"- Current value at risk: ${summary.get('total_value_at_risk_usd', 0.0):,.0f}",
+        f"- Rule-weighted spend (separate dataset): ${summary.get('total_value_at_risk_usd', 0.0):,.0f}",
         f"- Current quality score: {scorecard.get('overall_score', 0.0):.1f}",
-        f"- Current NRR: {summary.get('nrr_latest', 0.0):.1%}",
+        f"- Current NRR: {format_ratio(summary.get('nrr_latest'))}",
         "",
         "## Why Now",
     ]
@@ -100,8 +101,8 @@ def main() -> None:
         [
             "",
             "## Copyright And Usage",
-            "Copyright (c) 2026 Samuel Maia. This proposal pack and its associated assets are proprietary.",
-            "Public review or client sharing for evaluation does not grant reuse, redistribution, sublicensing, or derivative rights.",
+            "Copyright (c) 2026 Samuel Maia. Licensed under CC BY-NC 4.0.",
+            "Demo with a fictional client and example prices.",
         ]
     )
     md_path.write_text("\n".join(md_lines), encoding="utf-8")
@@ -138,8 +139,8 @@ def main() -> None:
       <p><strong>{narrative.get('headline', '')}</strong><br>{narrative.get('value_proposition', '')}</p>
     </div>
     <div class="grid">
-      <div class="card"><div class="label">Value At Risk</div><div class="value">${summary.get('total_value_at_risk_usd', 0.0):,.0f}</div></div>
-      <div class="card"><div class="label">NRR</div><div class="value">{summary.get('nrr_latest', 0.0):.1%}</div></div>
+      <div class="card"><div class="label">Rule-weighted spend</div><div class="value">${summary.get('total_value_at_risk_usd', 0.0):,.0f}</div></div>
+      <div class="card"><div class="label">NRR</div><div class="value">{format_ratio(summary.get('nrr_latest'))}</div></div>
       <div class="card"><div class="label">Quality Score</div><div class="value">{scorecard.get('overall_score', 0.0):.1f}</div></div>
     </div>
     <div class="panel">
@@ -158,10 +159,10 @@ def main() -> None:
       <p>Estimated implementation timeline: <strong>{proposal_timeline}</strong></p>
     </div>
     <div class="notice">
-      Copyright (c) 2026 Samuel Maia. This proposal pack is proprietary and shared for commercial evaluation only.
+      Copyright (c) 2026 Samuel Maia. Licensed under CC BY-NC 4.0.
       Public visibility does not grant reuse, redistribution, sublicensing, or derivative rights.
     </div>
-    <div class="footer">Proprietary commercial asset | Samuel Maia</div>
+    <div class="footer">Demo with a fictional client | Samuel Maia</div>
   </div>
 </body>
 </html>"""

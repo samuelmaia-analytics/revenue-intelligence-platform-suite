@@ -2,7 +2,7 @@
   "client_name": "Flagship Demo Client",
   "industry": "SaaS",
   "executive_buyer": "CRO / VP Revenue",
-  "kpi_focus": ["NRR", "Gross Churn", "Revenue at Risk", "Recovery ROI"],
+  "kpi_focus": ["NRR", "Gross Churn", "Rule-based Risk Score", "Recovery ROI"],
   "brand": {
     "theme_name": "SaaS Revenue",
     "primary_color": "#0f766e",

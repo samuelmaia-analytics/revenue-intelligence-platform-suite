@@ -28,10 +28,10 @@ except ModuleNotFoundError:
         sys.path.insert(0, str(ROOT / "packages"))
 
 from common import enforce_streamlit_sso, list_client_profiles  # noqa: E402
+from common.retention import format_ratio  # noqa: E402
 from dashboard_theme import apply_dashboard_theme, render_footer, render_hero, render_intro_banner, render_section_label  # noqa: E402
 from dashboard_ui import (  # noqa: E402
     render_command_bar,
-    format_percent,
     render_global_context,
     render_insight_grid,
     render_kpi_note,
@@ -93,10 +93,10 @@ render_intro_banner(
     title="Revenue-Intelligence-Platform-Suite",
     subtitle="Executive-grade analytics platform for recurring revenue, retention, and commercial governance.",
     notice=(
-        "Copyright Samuel Maia. This platform, its executive assets, and generated materials are proprietary. "
-        "Public app access does not grant rights to reuse, copy, or redistribute the codebase or commercial assets."
+        "Personal portfolio demo with public sample data. Client profiles are fictional. "
+        "Code and generated materials: CC BY-NC 4.0, non-commercial use with attribution to Samuel Maia."
     ),
-    eyebrow="UI refresh 2026-04-09",
+    eyebrow="Portfolio demo",
 )
 
 render_global_context(
@@ -146,9 +146,9 @@ render_command_bar(
         },
         {
             "label": "Decision Layer",
-            "title": "Value at risk",
+            "title": "Rule-weighted spend",
             "value": f"${showcase_summary.get('total_value_at_risk_usd', 0):,.0f}",
-            "note": "Commercial exposure framed for leadership review.",
+            "note": "Fixed weights, separate retail dataset. Not a loss forecast.",
         },
     ],
 )
@@ -174,17 +174,17 @@ render_metrics_grid(
         {
             "label": "Latest Revenue",
             "value": f"${showcase_summary.get('latest_revenue_usd', 0):,.0f}",
-            "delta": format_percent(showcase_summary.get("nrr_latest", 0.0)),
-            "caption": "Latest closed month loaded from showcase telemetry artifacts.",
+            "delta": f"NRR {format_ratio(showcase_summary.get('nrr_latest'))}",
+            "caption": f"Sample sales data, {showcase_summary.get('latest_month', 'n/a')}. NRR compares the same customers over two 12-month periods.",
             "context": "Revenue",
             "tone": "opportunity",
             "context_tone": "positive",
         },
         {
-            "label": "Value At Risk",
+            "label": "Rule-Based Risk Score",
             "value": f"${showcase_summary.get('total_value_at_risk_usd', 0):,.0f}",
             "delta": f"Top 50: ${showcase_summary.get('top_50_value_at_risk_usd', 0):,.0f}",
-            "caption": "Revenue exposure that can be converted into prioritized action plans.",
+            "caption": "Customer spend weighted by recency, satisfaction and spend. 350 customers from a separate retail dataset, not linked to sales.",
             "context": "Risk",
             "tone": "risk",
             "context_tone": "risk",
@@ -193,7 +193,7 @@ render_metrics_grid(
             "label": "Data Confidence",
             "value": f"{quality_scorecard.get('overall_score', 0):.1f}",
             "delta": quality_scorecard.get("status", "not_generated").title(),
-            "caption": "Operational scorecard covering freshness, guardrails, and model health.",
+            "caption": "Healthy only when every check passes: NRR, lost-customer revenue and file age.",
             "context": "Governance",
             "tone": "governance",
             "context_tone": "warning",
@@ -212,14 +212,14 @@ if tenant_secret_status:
                 "body": "Secrets readiness stays visible at landing level because deployment hygiene affects decision confidence.",
             },
             {
-                "title": "Freshness Gap",
-                "value": f"{quality_scorecard.get('dimensions', {}).get('freshness_days', 'n/a')} days",
-                "body": "Freshness remains adjacent to KPIs so executives know whether the surface is current enough for action.",
+                "title": "Sales Data Ends In",
+                "value": showcase_summary.get("latest_month", "n/a"),
+                "body": "The sample sales file is historical. File age is checked separately and does not make the data recent.",
             },
             {
-                "title": "Model Quality",
-                "value": f"AUC {quality_scorecard.get('dimensions', {}).get('churn_auc_temporal_test', 0.0):.3f}",
-                "body": "Predictive quality is kept in the product surface instead of being buried in technical documentation.",
+                "title": "Churn Model",
+                "value": "Technical example",
+                "body": "Its order dates are simulated, so accuracy is not reported and no number here depends on it.",
             },
         ],
     )
@@ -248,7 +248,7 @@ render_insight_grid(
         {
             "eyebrow": "Business Signal",
             "title": summary_insights[0]["headline"] if summary_insights else "Recovery pockets are visible at account level.",
-            "body": summary_insights[0]["detail"] if summary_insights else "Revenue-at-risk concentration is already shaped for action prioritization.",
+            "body": summary_insights[0]["detail"] if summary_insights else "Fixed rules rank which customers to contact first.",
             "action": summary_insights[0]["recommended_action"] if summary_insights else "Launch a weekly action review with revenue and CS leadership.",
         },
         {
@@ -300,22 +300,22 @@ note_left, note_mid, note_right = st.columns(3)
 with note_left:
     render_kpi_note(
         st,
-        title="Risk posture",
-        body=f"Current modeled exposure is ${showcase_summary.get('total_value_at_risk_usd', 0):,.0f}, so revenue risk stays as the first read on this surface.",
+        title="Rule-based score",
+        body=f"Fixed weights turn the spend of 350 retail customers into ${showcase_summary.get('total_value_at_risk_usd', 0):,.0f}. Use it to order contacts, not to forecast losses.",
         tone="risk",
     )
 with note_mid:
     render_kpi_note(
         st,
         title="Opportunity",
-        body=f"The top-50 account cohort concentrates ${showcase_summary.get('top_50_value_at_risk_usd', 0):,.0f} in recovery potential for the next save motion.",
+        body=f"The 50 highest-ranked customers add up to ${showcase_summary.get('top_50_value_at_risk_usd', 0):,.0f} of rule-weighted spend.",
         tone="positive",
     )
 with note_right:
     render_kpi_note(
         st,
         title="Trust signal",
-        body=f"Quality score is {quality_scorecard.get('overall_score', 0):.1f}, keeping freshness, guardrails and model validity visible to executives.",
+        body=f"Quality score is {quality_scorecard.get('overall_score', 0):.1f}, status {quality_scorecard.get('status', 'not_generated')}. A failed check is never shown as healthy.",
         tone="info",
     )
 
@@ -349,7 +349,7 @@ with deliverable_left:
     render_table(st, deliverables)
 with deliverable_right:
     st.link_button(
-        "Open Revenue Intelligence Demo",
+        "Open Revenue Intelligence Module Demo",
         "https://revenue-intelligence-platform.streamlit.app/",
         use_container_width=True,
     )
@@ -361,7 +361,7 @@ with deliverable_right:
 
 render_footer(
     st,
-    "Copyright (c) 2026 Samuel Maia. Proprietary platform. "
+    "Copyright (c) 2026 Samuel Maia. CC BY-NC 4.0. "
     "Author: [LinkedIn](https://linkedin.com/in/samuelmaia-analytics) | "
     "[GitHub](https://github.com/samuelmaia-analytics)",
 )

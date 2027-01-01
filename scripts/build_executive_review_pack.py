@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "packages") not in sys.path:
     sys.path.insert(0, str(ROOT / "packages"))
 
+from common.retention import format_ratio  # noqa: E402
 
 SHOWCASE_DIR = ROOT / "reports" / "showcase"
 OUTPUT_DIR = ROOT / "dist" / "executive-review-pack"
@@ -43,8 +44,8 @@ def build_pack() -> dict[str, Path]:
         [
             {"Metric": "Latest Revenue", "Value": summary["latest_revenue_usd"]},
             {"Metric": "NRR", "Value": summary["nrr_latest"]},
-            {"Metric": "Gross Churn", "Value": summary["gross_churn_latest"]},
-            {"Metric": "Total Value at Risk", "Value": summary["total_value_at_risk_usd"]},
+            {"Metric": "Lost-Customer Revenue", "Value": summary["gross_churn_latest"]},
+            {"Metric": "Rule-Weighted Spend", "Value": summary["total_value_at_risk_usd"]},
             {"Metric": "Quality Score", "Value": scorecard["overall_score"]},
             {"Metric": "Adoption Rate", "Value": adoption["adoption_rate"]},
             {
@@ -69,9 +70,9 @@ def build_pack() -> dict[str, Path]:
         "",
         "## Board Summary",
         f"- Latest Revenue: ${summary['latest_revenue_usd']:,.0f}",
-        f"- NRR: {summary['nrr_latest']:.1%}",
-        f"- Gross Churn: {summary['gross_churn_latest']:.1%}",
-        f"- Total Value at Risk: ${summary['total_value_at_risk_usd']:,.0f}",
+        f"- NRR: {format_ratio(summary['nrr_latest'])}",
+        f"- Lost-customer revenue: {format_ratio(summary['gross_churn_latest'])}",
+        f"- Rule-weighted spend (separate dataset): ${summary['total_value_at_risk_usd']:,.0f}",
         f"- Quality Score: {scorecard['overall_score']:.1f}",
         f"- Adoption Rate: {adoption['adoption_rate']:.1%}",
         f"- Accepted Recovery Value: ${adoption.get('accepted_expected_recovery_usd', 0.0):,.0f}",
@@ -96,8 +97,7 @@ def build_pack() -> dict[str, Path]:
         [
             "",
             "## Copyright And Usage",
-            "Copyright (c) 2026 Samuel Maia. This executive review pack and its supporting assets are proprietary.",
-            "Public viewing does not grant reuse, redistribution, sublicensing, or derivative rights.",
+            "Copyright (c) 2026 Samuel Maia. Licensed under CC BY-NC 4.0.",
         ]
     )
     markdown_path.write_text("\n".join(lines), encoding="utf-8")
@@ -163,8 +163,8 @@ def build_pack() -> dict[str, Path]:
     </div>
     <div class="grid">
       <div class="card"><div class="label">Latest Revenue</div><div class="value">${summary['latest_revenue_usd']:,.0f}</div></div>
-      <div class="card"><div class="label">NRR</div><div class="value">{summary['nrr_latest']:.1%}</div></div>
-      <div class="card"><div class="label">Value At Risk</div><div class="value">${summary['total_value_at_risk_usd']:,.0f}</div></div>
+      <div class="card"><div class="label">NRR</div><div class="value">{format_ratio(summary['nrr_latest'])}</div></div>
+      <div class="card"><div class="label">Rule-weighted spend</div><div class="value">${summary['total_value_at_risk_usd']:,.0f}</div></div>
       <div class="card"><div class="label">Quality Score</div><div class="value">{scorecard['overall_score']:.1f}</div></div>
     </div>
     <div class="section panel">
@@ -178,15 +178,15 @@ def build_pack() -> dict[str, Path]:
     <div class="section panel">
       <h2>Recommended Actions</h2>
       <table>
-        <thead><tr><th>Account</th><th>Action</th><th>Revenue At Risk</th><th>Expected Recovery</th></tr></thead>
+        <thead><tr><th>Account</th><th>Action</th><th>Rule-weighted spend</th><th>Expected Recovery</th></tr></thead>
         <tbody>{action_rows}</tbody>
       </table>
     </div>
     <div class="notice">
-      Copyright (c) 2026 Samuel Maia. This executive review pack is provided for evaluation and stakeholder review only.
+      Copyright (c) 2026 Samuel Maia. Licensed under CC BY-NC 4.0.
       Public access does not grant reuse, redistribution, sublicensing, or derivative rights.
     </div>
-    <div class="footer">Proprietary analytics product asset | Samuel Maia</div>
+    <div class="footer">Portfolio demo | Samuel Maia</div>
   </div>
 </body>
 </html>"""

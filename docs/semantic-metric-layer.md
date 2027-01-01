@@ -17,9 +17,9 @@ The root semantic catalog lives in `config/semantic_metrics.json` and is exposed
 
 ## Current Core Metrics
 - latest revenue
-- NRR
-- gross revenue churn
-- total value at risk
+- NRR, comparing the same customers over two consecutive 12-month periods
+- lost-customer revenue: share of the previous period that came from customers with no orders in the latest one
+- rule-weighted spend, from fixed weights on a separate retail dataset
 - action adoption rate
 - data quality score
 

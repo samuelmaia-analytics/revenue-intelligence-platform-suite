@@ -71,10 +71,10 @@ def main() -> None:
       <iframe src="../executive-review-pack/executive_review_pack.html" title="Executive Review Pack"></iframe>
     </div>
     <div class="notice">
-      Copyright (c) 2026 Samuel Maia. This microsite is a proprietary commercial and executive demonstration surface.
+      Copyright (c) 2026 Samuel Maia. Licensed under CC BY-NC 4.0.
       Public access does not grant reuse, redistribution, sublicensing, or derivative rights.
     </div>
-    <div class="footer">Proprietary microsite asset | Samuel Maia</div>
+    <div class="footer">Demo with a fictional client | Samuel Maia</div>
   </div>
 </body>
 </html>"""

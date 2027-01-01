@@ -85,8 +85,7 @@ def main() -> None:
                 "crm_handoff.json",
             ],
             "copyright_notice": (
-                "Copyright (c) 2026 Samuel Maia. Public visibility does not grant reuse, "
-                "redistribution, sublicensing, or derivative rights."
+                "Copyright (c) 2026 Samuel Maia. Licensed under CC BY-NC 4.0."
             ),
         },
         "publication_targets": microsite_publish_manifest.get("publish_targets", []),

@@ -1,5 +1,7 @@
 # Case Study 02 - Discount Leakage Revenue Recovery
 
+> Illustrative scenario. It does not describe a real client, and no business result was measured.
+
 ## Context
 
 Discount policies increased sales volume but reduced realized net revenue in key categories.
@@ -18,7 +20,7 @@ Build a leakage analytics workflow with category-level prioritization and execut
 - Produced category leakage ranking and scenario-based recovery estimates.
 - Published executive summary in analytics dashboards.
 
-## Outcome (Initial Baseline)
+## Expected Outcome
 
 - Leakage concentration surfaced by category and channel.
 - Quantified value opportunity to support budget and campaign decisions.

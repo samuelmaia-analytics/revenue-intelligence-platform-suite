@@ -58,23 +58,19 @@ def test_quality_scorecard_and_insight_generation(tmp_path: Path) -> None:
         "total_value_at_risk_usd": 2000.0,
         "top_50_value_at_risk_usd": 2000.0,
     }
-    model_metrics = {
-        "churn": {"temporal_test_roc_auc": 0.71},
-        "next_purchase_30d": {"temporal_test_roc_auc": 0.69},
-    }
 
     scorecard = build_data_quality_scorecard(
         summary=summary,
         monthly_revenue=monthly_revenue,
         risk_df=risk_df,
-        model_metrics=model_metrics,
         customer_file_path=customer_path,
         sales_file_path=sales_path,
     )
     actions = build_recommended_actions(risk_df, uplift_pct=10)
     report = generate_executive_insight_report(summary, scorecard, actions)
 
-    assert scorecard["overall_score"] <= 85
+    assert scorecard["overall_score"] == 90.0
+    assert scorecard["status"] == "watch"
     assert actions[0]["priority"] == "P1"
     assert report["generation_mode"] == "deterministic_fallback"
     assert any(insight["type"] == "risk" for insight in report["insights"])

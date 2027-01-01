@@ -39,6 +39,7 @@ def _find_repo_root(start: Path) -> Path:
 ROOT = _find_repo_root(Path(__file__).resolve())
 try:
     from common import enforce_streamlit_sso
+    from common.retention import build_monthly_telemetry
     from platform_connectors import (
         DuckDBTelemetryConnector,
         SQLiteTelemetryConnector,
@@ -52,6 +53,7 @@ except ModuleNotFoundError:
     if str(ROOT / "packages") not in sys.path:
         sys.path.insert(0, str(ROOT / "packages"))
     from common import enforce_streamlit_sso
+    from common.retention import build_monthly_telemetry
     from platform_connectors import (
         DuckDBTelemetryConnector,
         SQLiteTelemetryConnector,
@@ -77,7 +79,6 @@ SALES_PATH = ROOT / "modules" / "analise-vendas-python" / "dados_processados" / 
 CUSTOMER_PATH = (
     ROOT / "modules" / "revenue-intelligence" / "data" / "raw" / "E-commerce Customer Behavior - Sheet1.csv"
 )
-METRICS_PATH = ROOT / "modules" / "revenue-intelligence" / "data" / "processed" / "metrics_report.json"
 SHOWCASE_SUMMARY_PATH = ROOT / "reports" / "showcase" / "summary.json"
 SHOWCASE_INSIGHTS_PATH = ROOT / "reports" / "showcase" / "executive_insights.json"
 SHOWCASE_SCORECARD_PATH = ROOT / "reports" / "showcase" / "data_quality_scorecard.json"
@@ -107,12 +108,10 @@ def _altair_kwargs() -> dict[str, object]:
 
 
 @st.cache_data(show_spinner=False)
-def load_data() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     sales_df = pd.read_csv(SALES_PATH)
     customer_df = pd.read_csv(CUSTOMER_PATH)
-    with METRICS_PATH.open("r", encoding="utf-8") as fp:
-        model_metrics = json.load(fp)
-    return sales_df, customer_df, model_metrics
+    return sales_df, customer_df
 
 
 @st.cache_data(show_spinner=False)
@@ -132,13 +131,19 @@ def load_json_artifact(path: Path) -> dict:
 
 
 @st.cache_data(show_spinner=False)
-def load_enterprise_telemetry() -> pd.DataFrame:
-    connector = (
-        DuckDBTelemetryConnector(TELEMETRY_DUCKDB_PATH)
-        if TELEMETRY_BACKEND == "duckdb"
-        else SQLiteTelemetryConnector(TELEMETRY_DB_PATH)
-    )
-    return connector.fetch_monthly_revenue_telemetry()
+def load_telemetry(monthly: pd.DataFrame) -> pd.DataFrame:
+    """Rebuild the local telemetry from the sales file, so an old database is never shown."""
+    try:
+        if TELEMETRY_BACKEND == "duckdb":
+            seed_demo_telemetry_duckdb(TELEMETRY_DUCKDB_PATH, monthly)
+            connector = DuckDBTelemetryConnector(TELEMETRY_DUCKDB_PATH)
+        else:
+            seed_demo_telemetry(TELEMETRY_DB_PATH, monthly)
+            connector = SQLiteTelemetryConnector(TELEMETRY_DB_PATH)
+        return connector.fetch_monthly_revenue_telemetry()
+    except Exception:
+        # The host may not allow writing files; the same numbers are used from memory.
+        return monthly.rename(columns={"SALES": "revenue_usd"})
 
 
 def build_risk_score(df: pd.DataFrame) -> pd.DataFrame:
@@ -163,48 +168,35 @@ def build_risk_score(df: pd.DataFrame) -> pd.DataFrame:
 
 
 try:
-    sales_df, customer_df, model_metrics = load_data()
+    sales_df, customer_df = load_data()
     showcase_summary = load_showcase_summary()
     executive_insights = load_json_artifact(SHOWCASE_INSIGHTS_PATH)
     quality_scorecard = load_json_artifact(SHOWCASE_SCORECARD_PATH)
     solution_profile = load_json_artifact(SHOWCASE_PROFILE_PATH)
     semantic_catalog = load_json_artifact(SEMANTIC_METRICS_PATH)
-    telemetry_df = load_enterprise_telemetry()
 except Exception as exc:
-    st.error("Could not load real module data. Check repository paths and file integrity.")
+    st.error("Could not load the sample data. Check repository paths and file integrity.")
     st.exception(exc)
     st.stop()
 
 sales_df["ORDERDATE"] = pd.to_datetime(sales_df["ORDERDATE"], errors="coerce")
 sales_df["SALES"] = pd.to_numeric(sales_df["SALES"], errors="coerce").fillna(0)
 sales_df = sales_df.dropna(subset=["ORDERDATE"]).copy()
-sales_df["month"] = sales_df["ORDERDATE"].dt.to_period("M").astype(str)
-monthly_revenue = sales_df.groupby("month", as_index=False)["SALES"].sum().sort_values("month")
+monthly_revenue = build_monthly_telemetry(sales_df)
+telemetry_df = load_telemetry(monthly_revenue)
 
 risk_df = build_risk_score(customer_df)
-
-if telemetry_df.empty:
-    try:
-        if TELEMETRY_BACKEND == "duckdb":
-            seed_demo_telemetry_duckdb(TELEMETRY_DUCKDB_PATH, monthly_revenue)
-        else:
-            seed_demo_telemetry(TELEMETRY_DB_PATH, monthly_revenue)
-        load_enterprise_telemetry.clear()
-        telemetry_df = load_enterprise_telemetry()
-    except Exception:
-        # Keep running with computed fallback if filesystem is not writable in hosting.
-        pass
 
 apply_dashboard_theme(st)
 render_intro_banner(
     st,
     title="Executive KPI Board",
-    subtitle="Board-facing control room for revenue trend, retention exposure, action prioritization, and governance confidence.",
+    subtitle="Revenue trend, customer retention, contact priorities and data checks.",
     notice=(
         "This Streamlit application is publicly viewable for demonstration purposes. "
-        "The platform, generated assets, and source repository remain proprietary to Samuel Maia."
+        "Code and generated materials: CC BY-NC 4.0, non-commercial use with attribution to Samuel Maia."
     ),
-    eyebrow="UI refresh 2026-04-09",
+    eyebrow="Portfolio demo",
 )
 render_global_context(
     st,
@@ -217,7 +209,7 @@ render_hero(
     st,
     title="Executive KPI Board",
     kicker="Operational Control Room",
-    subtitle="Real integrated data from platform modules, organized as an executive operating system for revenue, retention, and governance.",
+    subtitle="Two public sample datasets: product sales from 2003 to 2005, used for revenue and retention, and 350 retail customers, used for the rule-based score. They are not linked.",
     chips=[
         solution_profile.get("package", {}).get("name", "Revenue Command Center"),
         solution_profile.get("industry", "Industry adaptation"),
@@ -278,18 +270,10 @@ else:
     risk_view = risk_df.copy()
 
 current_revenue = float(monthly_revenue["SALES"].iloc[-1]) if not monthly_revenue.empty else 0.0
-if telemetry_df.empty:
-    if len(monthly_revenue) >= 2:
-        nrr_series = (monthly_revenue["SALES"] / monthly_revenue["SALES"].shift(1)).fillna(1.0).clip(
-            lower=0.6, upper=1.2
-        )
-        current_nrr = float(nrr_series.iloc[-1])
-    else:
-        current_nrr = 1.0
-    gross_churn = max(0.0, 1 - current_nrr)
-else:
-    current_nrr = float(telemetry_df["nrr"].iloc[-1])
-    gross_churn = float(telemetry_df["gross_churn"].iloc[-1])
+current_nrr = float(telemetry_df["nrr"].iloc[-1])
+gross_churn = float(telemetry_df["gross_churn"].iloc[-1])
+base_customers = int(monthly_revenue["base_customers"].fillna(0).iloc[-1])
+returning_customers = int(monthly_revenue["returning_customers"].fillna(0).iloc[-1])
 value_at_risk = float(risk_view["Revenue at Risk (USD)"].sum())
 expected_recovery = value_at_risk * (uplift / 100)
 roi = ((expected_recovery - budget) / budget) if budget else 0.0
@@ -301,7 +285,7 @@ render_metrics_grid(
             "label": "Revenue",
             "value": format_currency(current_revenue),
             "delta": showcase_summary.get("latest_month", "Latest month"),
-            "caption": "Latest closed month revenue baseline for the executive cadence.",
+            "caption": "Latest month in the sample sales data.",
             "context": "Current state",
             "featured": True,
             "context_tone": "positive",
@@ -309,26 +293,26 @@ render_metrics_grid(
         {
             "label": "NRR",
             "value": format_percent(current_nrr),
-            "delta": f"Gross churn {format_percent(gross_churn)}",
-            "caption": "Retention momentum pulled from telemetry or deterministic fallback.",
+            "delta": f"Lost customers {format_percent(gross_churn)}",
+            "caption": f"{returning_customers} of {base_customers} customers bought again. Latest 12 months against the 12 before, same customers.",
             "context": "Trend",
             "tone": "governance",
             "context_tone": "warning",
         },
         {
-            "label": "Revenue At Risk",
+            "label": "Rule-Based Risk Score",
             "value": format_currency(value_at_risk),
-            "delta": f"Exposure in {segment}",
-            "caption": "Accounts currently exposed to churn or leakage pressure.",
+            "delta": f"Rule-weighted spend: {segment}",
+            "caption": "Fixed weights on recency, satisfaction and spend. Separate retail dataset, not linked to sales.",
             "context": "Risk",
             "tone": "risk",
             "context_tone": "risk",
         },
         {
-            "label": "Expected Recovery",
+            "label": "Simulated Recovery",
             "value": format_currency(expected_recovery),
             "delta": f"ROI {format_percent(roi)}",
-            "caption": "Estimated recovery under the selected intervention scenario.",
+            "caption": "Score multiplied by the percentage chosen in the sidebar. Nothing was measured.",
             "context": "Opportunity",
             "tone": "opportunity",
             "context_tone": "positive",
@@ -378,14 +362,14 @@ with review_mid:
     render_kpi_note(
         st,
         title="Decision required",
-        body=f"{decision_focus} because modeled exposure is {format_currency(value_at_risk)} and scenario ROI is {format_percent(roi)}.",
+        body=f"{decision_focus} because the rule-based score adds up to {format_currency(value_at_risk)} and scenario ROI is {format_percent(roi)}.",
         tone="positive" if roi > 0 else "risk",
     )
 with review_right:
     render_kpi_note(
         st,
         title="Leadership watchlist",
-        body=f"The top watchlist concentrates {format_currency(top_account_value)} in exposure across the first three accounts.",
+        body=f"The top watchlist adds up to {format_currency(top_account_value)} of rule-weighted spend in the first three accounts.",
         tone="warning",
     )
 
@@ -402,14 +386,14 @@ render_insight_grid(
         },
         {
             "eyebrow": "Risk Signal",
-            "title": insights[0]["headline"] if insights else "There is a concentrated recovery pocket in the highest-risk accounts.",
-            "body": insights[0]["detail"] if insights else f"The selected scope contains {format_currency(value_at_risk)} in modeled exposure.",
+            "title": insights[0]["headline"] if insights else "Rules rank which customers to contact first.",
+            "body": insights[0]["detail"] if insights else f"The selected group adds up to {format_currency(value_at_risk)} of rule-weighted spend.",
             "action": insights[0]["recommended_action"] if insights else "Focus leadership attention on the first recovery cohort.",
         },
         {
             "eyebrow": "Action Lens",
             "title": "This board is sequenced for weekly decisions, not passive monitoring.",
-            "body": f"With a {uplift}% uplift assumption and {format_currency(budget)} budget, the scenario yields {format_currency(expected_recovery)} in potential recovery.",
+            "body": f"With a {uplift}% uplift assumption and {format_currency(budget)} budget, the simulation gives {format_currency(expected_recovery)}.",
             "action": "Review the watchlist, approve the top actions, and track adoption weekly.",
         },
     ],
@@ -441,7 +425,7 @@ kpi_table = pd.DataFrame(
             "Deadline": "Q2",
         },
         {
-            "KPI": "Gross Churn",
+            "KPI": "Lost-Customer Revenue",
             "Target": churn_target,
             "Actual": gross_churn,
             "Gap": churn_target - gross_churn,
@@ -449,7 +433,7 @@ kpi_table = pd.DataFrame(
             "Deadline": "Q2",
         },
         {
-            "KPI": "Expected Recovery",
+            "KPI": "Simulated Recovery",
             "Target": recovery_target,
             "Actual": expected_recovery,
             "Gap": expected_recovery - recovery_target,
@@ -460,7 +444,7 @@ kpi_table = pd.DataFrame(
 )
 
 display_kpis = kpi_table.copy()
-pct_mask = display_kpis["KPI"].str.contains("NRR|Churn")
+pct_mask = display_kpis["KPI"].str.contains("NRR|Lost-Customer")
 display_kpis.loc[pct_mask, "Target"] = (display_kpis.loc[pct_mask, "Target"] * 100).round(1)
 display_kpis.loc[pct_mask, "Actual"] = (display_kpis.loc[pct_mask, "Actual"] * 100).round(1)
 display_kpis.loc[pct_mask, "Gap"] = (display_kpis.loc[pct_mask, "Gap"] * 100).round(1)
@@ -487,14 +471,14 @@ render_signal_band(
     st,
     [
         {
-            "title": "Revenue Risk",
+            "title": "Rule-Based Score",
             "value": format_currency(value_at_risk),
-            "body": "Current modeled exposure across the selected customer scope.",
+            "body": "Spend weighted by fixed rules across the selected customers.",
         },
         {
-            "title": "Recovery Headroom",
+            "title": "Simulated Recovery",
             "value": format_currency(expected_recovery),
-            "body": f"Potential recovery under the active {uplift}% uplift scenario.",
+            "body": f"Score multiplied by the {uplift}% chosen in the sidebar.",
         },
         {
             "title": "Decision ROI",
@@ -555,44 +539,27 @@ with trend_tab:
         body="Use this chart to anchor the review in current momentum before moving into retention quality and action pressure.",
         tone="info",
     )
-    render_section_label(st, "NRR Telemetry Trend")
-    if telemetry_df.empty:
-        fallback_nrr = (
-            monthly_revenue["SALES"] / monthly_revenue["SALES"].shift(1)
-        ).fillna(1.0).clip(lower=0.6, upper=1.2)
-        fallback_df = pd.DataFrame(
-            {"month": monthly_revenue["month"], "NRR": (fallback_nrr * 100).round(2)}
-        )
-        st.altair_chart(
-            build_line_chart(
-                fallback_df,
-                x="month:N",
-                y="NRR:Q",
-                color="#0f766e",
-                y_title="NRR (%)",
-                tooltip=["month:N", "NRR:Q"],
-            ),
-            **_altair_kwargs(),
-        )
-        st.info("Telemetry DB not found in host; showing computed fallback NRR trend.")
-    else:
-        nrr_chart_df = telemetry_df.copy()
-        nrr_chart_df["NRR"] = (nrr_chart_df["nrr"] * 100).round(2)
-        st.altair_chart(
-            build_line_chart(
-                nrr_chart_df,
-                x="month:N",
-                y="NRR:Q",
-                color="#0f766e",
-                y_title="NRR (%)",
-                tooltip=["month:N", "NRR:Q"],
-            ),
-            **_altair_kwargs(),
-        )
+    render_section_label(st, "Net Revenue Retention, Rolling 12 Months")
+    nrr_chart_df = telemetry_df.dropna(subset=["nrr"]).copy()
+    nrr_chart_df["NRR"] = (nrr_chart_df["nrr"] * 100).round(1)
+    st.altair_chart(
+        build_line_chart(
+            nrr_chart_df,
+            x="month:N",
+            y="NRR:Q",
+            color="#0f766e",
+            y_title="NRR (%)",
+            tooltip=["month:N", "NRR:Q"],
+        ),
+        **_altair_kwargs(),
+    )
     render_kpi_note(
         st,
         title="Retention read",
-        body="NRR stays isolated here so leadership can judge whether top-line movement is being sustained with enough retention quality.",
+        body=(
+            "Each point compares what the same customers bought in the latest 12 months and in the 12 months before. "
+            "New customers are left out. The first point is December 2004, when two full years are available."
+        ),
         tone="positive" if current_nrr >= nrr_target else "warning",
     )
     if showcase_summary:
@@ -607,6 +574,8 @@ risk_view["Recommended Action"] = risk_view["Risk Score"].apply(
     if x >= 0.8
     else ("CSM Priority Call" if x >= 0.6 else "Nurture Campaign")
 )
+
+DISPLAY_NAMES = {"Revenue at Risk (USD)": "Rule-Weighted Spend (USD)"}
 
 top_cols = [
     "Priority",
@@ -627,14 +596,14 @@ with risk_tab:
         st,
         [
             {
-                "title": "Exposure Snapshot",
+                "title": "Rule-Based Score",
                 "value": format_currency(value_at_risk),
-                "body": "Modeled risk across the selected cohort, combining recency, satisfaction, and spend exposure.",
+                "body": "Weights: 50% recency, 35% satisfaction and 15% spend, applied to each customer's spend.",
             },
             {
-                "title": "Recovery Potential",
+                "title": "Simulated Recovery",
                 "value": format_currency(expected_recovery),
-                "body": f"Expected recovery at {uplift}% uplift under the current scenario assumption.",
+                "body": f"Score multiplied by the {uplift}% chosen in the sidebar.",
             },
             {
                 "title": "Budget Efficiency",
@@ -649,13 +618,13 @@ with risk_tab:
         body="The watchlist ranks accounts by expected recovery, so leadership can move directly from exposure sizing to action approval.",
         badge="Risk -> opportunity",
     )
-    render_section_label(st, "Retention Exposure Snapshot")
+    render_section_label(st, "Customers Ranked By The Rules")
     render_table(
         st,
-        top_priorities,
+        top_priorities.rename(columns=DISPLAY_NAMES),
         formatters={
             "Risk Score": "{:.2f}",
-            "Revenue at Risk (USD)": "${:,.0f}",
+            "Rule-Weighted Spend (USD)": "${:,.0f}",
             "Expected Recovery (USD)": "${:,.0f}",
         },
     )
@@ -665,16 +634,16 @@ with risk_tab:
     ]
     render_table(
         st,
-        watchlist,
+        watchlist.rename(columns=DISPLAY_NAMES),
         formatters={
-            "Revenue at Risk (USD)": "${:,.0f}",
+            "Rule-Weighted Spend (USD)": "${:,.0f}",
             "Expected Recovery (USD)": "${:,.0f}",
         },
     )
     if executive_insights.get("recommended_actions"):
         render_section_label(st, "Prioritized Action Candidates")
         actions_df = pd.DataFrame(executive_insights["recommended_actions"])
-        render_table(st, actions_df)
+        render_table(st, actions_df.rename(columns={"revenue_at_risk_usd": "rule_weighted_spend_usd"}))
 
 action_counts = (
     top_priorities["Recommended Action"].value_counts().rename_axis("Action").reset_index(name="Accounts")
@@ -728,7 +697,7 @@ with action_tab:
         render_kpi_note(
             st,
             title="Decision required this week",
-            body=f"Approve the top save motion if leadership accepts {format_currency(budget)} of budget for {format_currency(expected_recovery)} in modeled recovery.",
+            body=f"Approve the top save motion if leadership accepts {format_currency(budget)} of budget for {format_currency(expected_recovery)} in simulated recovery.",
             tone="positive" if roi > 0 else "risk",
         )
     with decision_right:
@@ -747,6 +716,7 @@ with action_tab:
     st.altair_chart(action_chart, **_altair_kwargs())
     render_table(st, action_counts[["Action", "Accounts"]])
     render_section_label(st, "Action Register")
+    st.caption("Owners, deadlines and statuses are fictional examples.")
     render_table(
         st,
         register,
@@ -827,13 +797,14 @@ with governance_tab:
             badge="Source readiness",
         )
     with b:
-        churn_auc = model_metrics.get("churn", {}).get("temporal_test_roc_auc", 0.0)
-        next_auc = model_metrics.get("next_purchase_30d", {}).get("temporal_test_roc_auc", 0.0)
         render_story_block(
             st,
-            title="Model Health",
-            body=f"Temporal AUC is {churn_auc:.3f} for churn and {next_auc:.3f} for next purchase, keeping predictive quality explicit in the board.",
-            badge="Validation",
+            title="Churn Model",
+            body=(
+                "The repository has a churn model as a technical example. Its order dates are simulated, "
+                "so accuracy is not reported and no number on this page depends on it."
+            ),
+            badge="Not used here",
         )
     with c:
         last_sales_date = sales_df["ORDERDATE"].max().date() if not sales_df.empty else "N/A"
@@ -857,35 +828,35 @@ with governance_tab:
                     "label": "Overall Score",
                     "value": f"{quality_scorecard.get('overall_score', 0):.1f}",
                     "delta": quality_scorecard.get("status", "not_generated").title(),
-                    "caption": "Composite trust signal for executive use.",
+                    "caption": "Healthy only when every check below passes.",
                     "context": "Quality",
                     "tone": "governance",
                     "context_tone": "warning",
                 },
                 {
-                    "label": "Critical Accounts",
+                    "label": "Highest Scores",
                     "value": str(quality_scorecard.get("dimensions", {}).get("critical_accounts", 0)),
-                    "delta": "High-priority",
-                    "caption": "Accounts requiring immediate commercial attention.",
+                    "delta": "customers",
+                    "caption": "Customers with a rule-based score of 0.8 or more.",
                     "context": "Exposure",
                     "tone": "risk",
                     "context_tone": "risk",
                 },
                 {
-                    "label": "Freshness Gap",
+                    "label": "File Age",
                     "value": str(quality_scorecard.get("dimensions", {}).get("freshness_days", "n/a")),
                     "delta": "days",
-                    "caption": "Gap between expected freshness and current artifact age.",
+                    "caption": "Days since the sample files changed. It does not make the 2003-2005 sales recent.",
                     "context": "Ops",
                     "tone": "governance",
                     "context_tone": "warning",
                 },
                 {
-                    "label": "Churn AUC",
-                    "value": f"{quality_scorecard.get('dimensions', {}).get('churn_auc_temporal_test', 0.0):.3f}",
-                    "delta": "Temporal test",
-                    "caption": "Model quality exposed directly in the governance layer.",
-                    "context": "Model",
+                    "label": "Sales Data Ends In",
+                    "value": showcase_summary.get("latest_month", "n/a"),
+                    "delta": "sample data",
+                    "caption": "Latest month with orders in the sales file.",
+                    "context": "Data",
                     "tone": "opportunity",
                     "context_tone": "positive",
                 },
@@ -941,7 +912,7 @@ with governance_tab:
 
 render_footer(
     st,
-    "Copyright (c) 2026 Samuel Maia. Proprietary platform. "
+    "Copyright (c) 2026 Samuel Maia. CC BY-NC 4.0. "
     "Author: [LinkedIn](https://linkedin.com/in/samuelmaia-analytics) | "
     "[GitHub](https://github.com/samuelmaia-analytics)",
 )
