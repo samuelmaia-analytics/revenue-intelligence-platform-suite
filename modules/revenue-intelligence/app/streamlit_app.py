@@ -90,7 +90,7 @@ payload = build_dashboard_payload(processed_dir)
 
 with st.sidebar:
     st.header(LABELS["filters"])
-    if st.button(LABELS["refresh"], use_container_width=True):
+    if st.button(LABELS["refresh"], width="stretch"):
         run_pipeline(CFG)
         st.rerun()
 
@@ -181,7 +181,7 @@ with tab_overview:
             color_discrete_sequence=["#1f3b4d", "#b27d4f", "#6a8b6f", "#8b5e3c"],
         )
         fig_action.update_layout(showlegend=False)
-        st.plotly_chart(style_chart(fig_action), use_container_width=True, theme=None)
+        st.plotly_chart(style_chart(fig_action), width="stretch", theme=None)
     with right:
         fig_eff = px.bar(
             payload.unit_economics.sort_values("ltv_cac_ratio", ascending=False),
@@ -192,7 +192,7 @@ with tab_overview:
             color_discrete_sequence=["#284f63", "#6a8b6f", "#b27d4f", "#8c6d46", "#3f4c5a"],
         )
         fig_eff.update_layout(showlegend=False)
-        st.plotly_chart(style_chart(fig_eff), use_container_width=True, theme=None)
+        st.plotly_chart(style_chart(fig_eff), width="stretch", theme=None)
 
 with tab_trend:
     trend_df = payload.monthly_revenue.copy()
@@ -208,7 +208,7 @@ with tab_trend:
                 markers=True,
                 title="Revenue trend",
             )
-            st.plotly_chart(style_chart(fig_revenue), use_container_width=True, theme=None)
+            st.plotly_chart(style_chart(fig_revenue), width="stretch", theme=None)
         with trend_right:
             fig_arpu = px.area(
                 trend_df,
@@ -217,7 +217,7 @@ with tab_trend:
                 title="ARPU trend",
                 color_discrete_sequence=["#b27d4f"],
             )
-            st.plotly_chart(style_chart(fig_arpu), use_container_width=True, theme=None)
+            st.plotly_chart(style_chart(fig_arpu), width="stretch", theme=None)
 
     cohort_heatmap = payload.cohort.copy()
     cohort_heatmap["retention_pct"] = cohort_heatmap["retention_rate"] * 100
@@ -229,7 +229,7 @@ with tab_trend:
         title="Retention by cohort",
         color_continuous_scale=[[0, "#f2e9dc"], [0.5, "#a7c4a0"], [1, "#1f3b4d"]],
     )
-    st.plotly_chart(style_chart(fig_cohort), use_container_width=True, theme=None)
+    st.plotly_chart(style_chart(fig_cohort), width="stretch", theme=None)
 
 with tab_segmentation:
     seg_left, seg_right = st.columns(2)
@@ -247,7 +247,7 @@ with tab_segmentation:
             title="Churn by segment",
         )
         fig_segment.update_layout(showlegend=False, yaxis_tickformat=".0%")
-        st.plotly_chart(style_chart(fig_segment), use_container_width=True, theme=None)
+        st.plotly_chart(style_chart(fig_segment), width="stretch", theme=None)
     with seg_right:
         next_purchase = (
             df.groupby("channel", as_index=False)["next_purchase_probability"]
@@ -262,7 +262,7 @@ with tab_segmentation:
             title="Next purchase probability by channel",
         )
         fig_channel.update_layout(showlegend=False, yaxis_tickformat=".0%")
-        st.plotly_chart(style_chart(fig_channel), use_container_width=True, theme=None)
+        st.plotly_chart(style_chart(fig_channel), width="stretch", theme=None)
 
     scatter = px.scatter(
         df,
@@ -274,7 +274,7 @@ with tab_segmentation:
         title="Portfolio segmentation map",
         color_discrete_sequence=["#1f3b4d", "#6a8b6f", "#b27d4f"],
     )
-    st.plotly_chart(style_chart(scatter), use_container_width=True, theme=None)
+    st.plotly_chart(style_chart(scatter), width="stretch", theme=None)
 
 with tab_insights:
     insight_left, insight_right = st.columns([1.1, 0.9])
@@ -288,7 +288,7 @@ with tab_insights:
             title="Top actions by simulated net impact",
             color_discrete_sequence=["#1f3b4d", "#b27d4f", "#6a8b6f", "#8b5e3c"],
         )
-        st.plotly_chart(style_chart(fig_top), use_container_width=True, theme=None)
+        st.plotly_chart(style_chart(fig_top), width="stretch", theme=None)
     with insight_right:
         outcomes = payload.outcomes["simulation_summary_top10"]
         st.metric("Scenario revenue 90d", format_currency(float(outcomes["scenario_revenue_90d"])))
@@ -297,7 +297,7 @@ with tab_insights:
 
     st.dataframe(
         payload.top_actions.sort_values("strategic_priority_score", ascending=False),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         height=420,
     )
