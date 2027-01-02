@@ -325,7 +325,7 @@ def render_home(df: pd.DataFrame | None, db: SQLiteManager) -> None:
             labels={"categoria": "product_category", "valor_total": "revenue"},
         )
         fig.update_layout(yaxis={"categoryorder": "total ascending"})
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 
 def render_upload(db: SQLiteManager) -> None:
@@ -382,7 +382,7 @@ def render_upload(db: SQLiteManager) -> None:
         value=uploaded.name.replace(".", "_"),
         key="upload_table_name",
     )
-    if st.button("Save to SQLite", key="save_sqlite_button", use_container_width=True):
+    if st.button("Save to SQLite", key="save_sqlite_button", width="stretch"):
         ok = db.df_to_sql(df, table_name)
         if ok:
             st.success(f"Table saved: {table_name}")
@@ -443,7 +443,7 @@ def render_eda(df: pd.DataFrame | None) -> None:
         if numeric.shape[1] > 1:
             corr = numeric.corr(numeric_only=True)
             fig = px.imshow(corr, text_auto=True, aspect="auto", title="Correlation Matrix")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         else:
             st.info("At least 2 numeric columns are required.")
 
@@ -460,7 +460,7 @@ def render_charts(df: pd.DataFrame | None) -> None:
     if numeric_cols:
         col = st.selectbox("Numeric variable", numeric_cols, key="chart_numeric_variable")
         fig = px.histogram(df, x=col, nbins=30, title=f"Distribution: {col}")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     if cat_cols and numeric_cols:
         left, right = st.columns(2)
@@ -480,7 +480,7 @@ def render_charts(df: pd.DataFrame | None) -> None:
             .sort_values(val, ascending=False)
         )
         fig = px.bar(grouped.head(15), x=cat, y=val, title=f"Average {val} by {cat}")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 
 def render_database(db: SQLiteManager) -> None:
@@ -553,10 +553,10 @@ def main() -> None:
         st.link_button(
             "PT-BR version",
             "https://github.com/samuelmaia-analytics/data-senior-analytics/blob/main/README.md",
-            use_container_width=True,
+            width="stretch",
         )
 
-        if st.button("Reset session", use_container_width=True):
+        if st.button("Reset session", width="stretch"):
             for key in ("data", "data_name", "data_source"):
                 if key in st.session_state:
                     del st.session_state[key]
