@@ -17,11 +17,8 @@ The workflow uses a local `duckdb` target in CI and generates docs with
 
 ## 3. Run the workflow
 
-Option A:
+The workflow runs only on demand, after GitHub Pages is enabled:
 - Trigger `dbt-docs` manually from `Actions -> dbt-docs -> Run workflow`
-
-Option B:
-- Push to `main` changing files under `modules/revenue-intelligence/dbt/**`
 
 ## 4. Verify publication
 
