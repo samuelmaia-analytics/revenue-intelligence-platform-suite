@@ -41,9 +41,9 @@ The following raw tables must exist in your warehouse schema:
 
 You can create/load them from the Python pipeline using `RIP_WAREHOUSE_PROVIDER` in `main.py`.
 
-## dbt Docs (Published)
+## dbt Docs
 
-GitHub Pages publication is automated by:
+GitHub Pages publication runs on demand, after Pages is enabled, with:
 - `.github/workflows/dbt-docs.yml`
 
 Expected URL pattern:

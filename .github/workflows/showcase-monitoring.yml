@@ -14,6 +14,9 @@ on:
       - "modules/analise-vendas-python/dados_processados/vendas_simples.csv"
       - "modules/revenue-intelligence/data/raw/E-commerce Customer Behavior - Sheet1.csv"
 
+permissions:
+  contents: read
+
 jobs:
   monitoring:
     runs-on: ubuntu-latest
@@ -21,8 +24,8 @@ jobs:
       matrix:
         telemetry_backend: [sqlite, duckdb]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.11"
       - name: Install
@@ -36,7 +39,7 @@ jobs:
       - name: Validate showcase monitoring artifacts
         run: python scripts/validate_showcase_artifacts.py
       - name: Upload monitoring artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: showcase-monitoring-${{ matrix.telemetry_backend }}
           path: |
