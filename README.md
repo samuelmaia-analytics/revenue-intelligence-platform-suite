@@ -13,8 +13,10 @@ A receita pode crescer enquanto clientes antigos param de comprar. Este projeto 
 ## Como funciona
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: light)" srcset="assets/diagrama-pt-claro-celular.svg">
+  <source media="(max-width: 640px)" srcset="assets/diagrama-pt-celular.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/diagrama-pt-claro.svg">
-  <img src="assets/diagrama-pt.svg" alt="Diagrama com a base de varejo e a base de vendas em caminhos separados, até a conferência, o painel e a API" width="840">
+  <img src="assets/diagrama-pt.svg" alt="Diagrama com a base de varejo e a base de vendas em caminhos separados, até a conferência, o painel e a API" width="960">
 </picture>
 
 - **Retenção por cliente.** Quem comprou no período anterior forma a base. Clientes novos ficam fora da conta, e o resultado não tem teto.

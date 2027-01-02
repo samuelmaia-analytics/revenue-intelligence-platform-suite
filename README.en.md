@@ -13,8 +13,10 @@ Revenue can grow while long-standing customers stop buying. This project compare
 ## How it works
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: light)" srcset="assets/diagrama-en-claro-celular.svg">
+  <source media="(max-width: 640px)" srcset="assets/diagrama-en-celular.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/diagrama-en-claro.svg">
-  <img src="assets/diagrama-en.svg" alt="Diagram with the retail dataset and the sales dataset on separate paths, leading to the checks, the dashboard and the API" width="840">
+  <img src="assets/diagrama-en.svg" alt="Diagram with the retail dataset and the sales dataset on separate paths, leading to the checks, the dashboard and the API" width="960">
 </picture>
 
 - **Retention by customer.** Customers who bought in the previous period form the base. New customers are left out, and the result is not capped.
